@@ -187,5 +187,7 @@ C:\scienthub\obj\Debug\net10.0\scienthub.pdb
 C:\scienthub\obj\Debug\net10.0\scienthub.genruntimeconfig.cache
 C:\scienthub\obj\Debug\net10.0\ref\scienthub.dll
 C:\scienthub\obj\Debug\net10.0\scopedcss\Views\Login\Index.cshtml.rz.scp.css
-C:\scienthub\obj\Debug\net10.0\compressed\mwq9i1j4an-{0}-yrzmyh9v35-yrzmyh9v35.gz
-C:\scienthub\obj\Debug\net10.0\compressed\7udgau8vs9-{0}-yrzmyh9v35-yrzmyh9v35.gz
+C:\scienthub\obj\Debug\net10.0\scopedcss\Views\Login\Signup.cshtml.rz.scp.css
+C:\scienthub\obj\Debug\net10.0\compressed\sy7eduucns-{0}-n4hzda01ef-n4hzda01ef.gz
+C:\scienthub\obj\Debug\net10.0\compressed\mwq9i1j4an-{0}-sx8u4s1e9e-sx8u4s1e9e.gz
+C:\scienthub\obj\Debug\net10.0\compressed\7udgau8vs9-{0}-sx8u4s1e9e-sx8u4s1e9e.gz

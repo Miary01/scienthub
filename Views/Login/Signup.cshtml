@@ -1,0 +1,56 @@
+@model YourProject.Models.SignupViewModel
+@{
+    ViewData["Title"] = "Signup";
+    var createdUser = TempData["SignupSuccess"] as string;
+}
+
+<div class="signup-page">
+    <a asp-controller="Login" asp-action="Index" class="login-link">login</a>
+
+    <div class="signup-card">
+        <h1 class="signup-title">signup</h1>
+
+        @if (createdUser is not null)
+        {
+            <div class="signup-success" role="status">
+                account <strong>@createdUser</strong> created.
+            </div>
+
+            <div class="form-actions">
+                <a asp-controller="Login" asp-action="Index" class="goto-login">continue to login</a>
+            </div>
+        }
+        else
+        {
+            <form asp-controller="Login" asp-action="Signup" method="post" id="signupForm" novalidate>
+                <div asp-validation-summary="ModelOnly" class="form-error"></div>
+
+                <div class="form-row">
+                    <label asp-for="Username">username</label>
+                    <input asp-for="Username" type="text" placeholder="3-32 characters" autocomplete="username" maxlength="32" />
+                </div>
+                <span asp-validation-for="Username" class="field-error"></span>
+
+                <div class="form-row">
+                    <label asp-for="Password">password</label>
+                    <input asp-for="Password" type="password" placeholder="min. 8 characters" autocomplete="new-password" maxlength="100" />
+                </div>
+                <span asp-validation-for="Password" class="field-error"></span>
+
+                <div class="form-row">
+                    <label asp-for="ConfirmPassword">confirm</label>
+                    <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" maxlength="100" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">create account</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Views/Login/Signup.cshtml.js" asp-append-version="true"></script>
+}

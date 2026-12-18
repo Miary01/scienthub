@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using scienthub.Models;
 
@@ -36,16 +35,17 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
 
 app.UseRouting();
 
 app.UseAuthorization();
 
+app.MapStaticAssets();   // replaces app.UseStaticFiles()
+
 // Default MVC route
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}"
-);
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();  // required for scoped CSS / collocated JS
 
 app.Run();

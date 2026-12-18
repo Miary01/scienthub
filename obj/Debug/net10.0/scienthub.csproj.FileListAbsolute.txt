@@ -186,3 +186,5 @@ C:\scienthub\obj\Debug\net10.0\refint\scienthub.dll
 C:\scienthub\obj\Debug\net10.0\scienthub.pdb
 C:\scienthub\obj\Debug\net10.0\scienthub.genruntimeconfig.cache
 C:\scienthub\obj\Debug\net10.0\ref\scienthub.dll
+C:\scienthub\obj\Debug\net10.0\scienthub.sourcelink.json
+C:\scienthub\obj\Debug\net10.0\compressed\aqr4gcbgwe-{0}-61wf7uxlmv-61wf7uxlmv.gz

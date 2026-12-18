@@ -105,6 +105,7 @@ C:\scienthub\obj\Debug\net10.0\scienthub.csproj.CoreCompileInputs.cache
 C:\scienthub\obj\Debug\net10.0\scienthub.MvcApplicationPartsAssemblyInfo.cache
 C:\scienthub\obj\Debug\net10.0\scienthub.RazorAssemblyInfo.cache
 C:\scienthub\obj\Debug\net10.0\scienthub.RazorAssemblyInfo.cs
+C:\scienthub\obj\Debug\net10.0\scienthub.sourcelink.json
 C:\scienthub\obj\Debug\net10.0\rjimswa.dswa.cache.json
 C:\scienthub\obj\Debug\net10.0\rjsmrazor.dswa.cache.json
 C:\scienthub\obj\Debug\net10.0\rjsmcshtml.dswa.cache.json
@@ -173,8 +174,7 @@ C:\scienthub\obj\Debug\net10.0\compressed\jh2xc6sgjf-{0}-2z0ns9nrw6-2z0ns9nrw6.g
 C:\scienthub\obj\Debug\net10.0\compressed\02grzo6ff1-{0}-muycvpuwrr-muycvpuwrr.gz
 C:\scienthub\obj\Debug\net10.0\compressed\eaui68y99l-{0}-87fc7y1x7t-87fc7y1x7t.gz
 C:\scienthub\obj\Debug\net10.0\compressed\wp9z8w4kk6-{0}-mlv21k5csn-mlv21k5csn.gz
-C:\scienthub\obj\Debug\net10.0\compressed\mwq9i1j4an-{0}-jz1dinteau-jz1dinteau.gz
-C:\scienthub\obj\Debug\net10.0\compressed\7udgau8vs9-{0}-jz1dinteau-jz1dinteau.gz
+C:\scienthub\obj\Debug\net10.0\compressed\aqr4gcbgwe-{0}-61wf7uxlmv-61wf7uxlmv.gz
 C:\scienthub\obj\Debug\net10.0\staticwebassets.build.json
 C:\scienthub\obj\Debug\net10.0\staticwebassets.build.json.cache
 C:\scienthub\obj\Debug\net10.0\staticwebassets.development.json
@@ -186,5 +186,6 @@ C:\scienthub\obj\Debug\net10.0\refint\scienthub.dll
 C:\scienthub\obj\Debug\net10.0\scienthub.pdb
 C:\scienthub\obj\Debug\net10.0\scienthub.genruntimeconfig.cache
 C:\scienthub\obj\Debug\net10.0\ref\scienthub.dll
-C:\scienthub\obj\Debug\net10.0\scienthub.sourcelink.json
-C:\scienthub\obj\Debug\net10.0\compressed\aqr4gcbgwe-{0}-61wf7uxlmv-61wf7uxlmv.gz
+C:\scienthub\obj\Debug\net10.0\scopedcss\Views\Login\Index.cshtml.rz.scp.css
+C:\scienthub\obj\Debug\net10.0\compressed\mwq9i1j4an-{0}-yrzmyh9v35-yrzmyh9v35.gz
+C:\scienthub\obj\Debug\net10.0\compressed\7udgau8vs9-{0}-yrzmyh9v35-yrzmyh9v35.gz

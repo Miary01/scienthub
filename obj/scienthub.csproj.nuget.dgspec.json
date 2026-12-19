@@ -59,6 +59,10 @@
             "Microting.EntityFrameworkCore.MySql": {
               "target": "Package",
               "version": "[10.0.16, )"
+            },
+            "Neo4j.Driver": {
+              "target": "Package",
+              "version": "[6.5.1, )"
             }
           },
           "imports": [

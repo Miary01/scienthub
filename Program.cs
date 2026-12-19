@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Neo4j.Driver;
 using scienthub.Models;
+using scienthub.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,28 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
         ServerVersion.AutoDetect(connectionString)
     );
 });
+
+// Neo4j (graph database). Uri/Username/Database come from appsettings.json,
+// the password from user secrets or the Neo4j__Password environment variable.
+var neo4j = builder.Configuration.GetSection("Neo4j").Get<Neo4jOptions>() ?? new Neo4jOptions();
+
+if (string.IsNullOrWhiteSpace(neo4j.Uri) ||
+    string.IsNullOrWhiteSpace(neo4j.Username) ||
+    string.IsNullOrWhiteSpace(neo4j.Password))
+{
+    throw new InvalidOperationException(
+        "Neo4j settings were not found. Set Neo4j:Uri, Neo4j:Username and Neo4j:Password " +
+        "(for example: dotnet user-secrets set \"Neo4j:Password\" \"<your password>\").");
+}
+
+builder.Services.AddSingleton(neo4j);
+
+// IDriver is thread-safe and expensive to build, so the whole app shares one instance.
+// Creating it does not open a connection, so the site still starts if Neo4j is down.
+builder.Services.AddSingleton<IDriver>(_ =>
+    GraphDatabase.Driver(neo4j.Uri, AuthTokens.Basic(neo4j.Username, neo4j.Password)));
+
+builder.Services.AddSingleton<IUserGraphService, UserGraphService>();
 
 var app = builder.Build();
 

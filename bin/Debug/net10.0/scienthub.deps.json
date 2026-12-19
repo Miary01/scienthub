@@ -10,7 +10,8 @@
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "10.0.16",
           "Microsoft.EntityFrameworkCore.Design": "10.0.16",
-          "Microting.EntityFrameworkCore.MySql": "10.0.16"
+          "Microting.EntityFrameworkCore.MySql": "10.0.16",
+          "Neo4j.Driver": "6.5.1"
         },
         "runtime": {
           "scienthub.dll": {}
@@ -400,6 +401,14 @@
           }
         }
       },
+      "Neo4j.Driver/6.5.1": {
+        "runtime": {
+          "lib/net10.0/Neo4j.Driver.dll": {
+            "assemblyVersion": "6.5.15.1",
+            "fileVersion": "6.5.1.0"
+          }
+        }
+      },
       "Newtonsoft.Json/13.0.4": {
         "runtime": {
           "lib/net6.0/Newtonsoft.Json.dll": {
@@ -595,6 +604,13 @@
       "sha512": "sha512-dlTc/tsBa42szdvpj4nrHvQVUb0gsMwR9HT6J0Zz2OSqfP0CdYlGw+qQPqCpbnO97idfvclSjKYtM6y5QaBQaQ==",
       "path": "mysqlconnector/2.6.2",
       "hashPath": "mysqlconnector.2.6.2.nupkg.sha512"
+    },
+    "Neo4j.Driver/6.5.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-VYb1KDuXeCjj8Tl0VEIMvFS3Yqbu6tiIW6za9cHCglMKdqR2pL/55Vi/Y8w5cEqXg70cdlP3QOTkDJer0CX5Mg==",
+      "path": "neo4j.driver/6.5.1",
+      "hashPath": "neo4j.driver.6.5.1.nupkg.sha512"
     },
     "Newtonsoft.Json/13.0.4": {
       "type": "package",

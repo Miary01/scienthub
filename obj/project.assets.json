@@ -494,6 +494,19 @@
           }
         }
       },
+      "Neo4j.Driver/6.5.1": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Neo4j.Driver.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Neo4j.Driver.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "Newtonsoft.Json/13.0.4": {
         "type": "package",
         "compile": {
@@ -1921,6 +1934,24 @@
         "mysqlconnector.nuspec"
       ]
     },
+    "Neo4j.Driver/6.5.1": {
+      "sha512": "VYb1KDuXeCjj8Tl0VEIMvFS3Yqbu6tiIW6za9cHCglMKdqR2pL/55Vi/Y8w5cEqXg70cdlP3QOTkDJer0CX5Mg==",
+      "type": "package",
+      "path": "neo4j.driver/6.5.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Neo4j-icon-color.png",
+        "lib/net10.0/Neo4j.Driver.dll",
+        "lib/net10.0/Neo4j.Driver.xml",
+        "lib/net8.0/Neo4j.Driver.dll",
+        "lib/net8.0/Neo4j.Driver.xml",
+        "lib/net9.0/Neo4j.Driver.dll",
+        "lib/net9.0/Neo4j.Driver.xml",
+        "neo4j.driver.6.5.1.nupkg.sha512",
+        "neo4j.driver.nuspec"
+      ]
+    },
     "Newtonsoft.Json/13.0.4": {
       "sha512": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A==",
       "type": "package",
@@ -2142,7 +2173,8 @@
     "net10.0": [
       "Microsoft.EntityFrameworkCore >= 10.0.16",
       "Microsoft.EntityFrameworkCore.Design >= 10.0.16",
-      "Microting.EntityFrameworkCore.MySql >= 10.0.16"
+      "Microting.EntityFrameworkCore.MySql >= 10.0.16",
+      "neo4j.Driver >= 6.5.1"
     ]
   },
   "packageFolders": {
@@ -2203,6 +2235,10 @@
           "Microting.EntityFrameworkCore.MySql": {
             "target": "Package",
             "version": "[10.0.16, )"
+          },
+          "neo4j.Driver": {
+            "target": "Package",
+            "version": "[6.5.1, )"
           }
         },
         "imports": [

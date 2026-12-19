@@ -1,8 +1,106 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    // One page for the whole signed-in app: home, friends and notifications are views inside it,
+    // switched by Index.cshtml.js (#home, #friends, #notifications). No separate pages to load.
+    ViewData["Title"] = "Home";
+    Layout = null;
+    var name = User.Identity?.Name ?? string.Empty;
+    var initial = name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - scienthub</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="sh-body"
+      data-feed-url="@Url.Action("Feed", "Home")"
+      data-people-url="@Url.Action("People", "Home")"
+      data-login-url="@Url.Action("Index", "Login")">
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+    <header class="sh-topbar">
+        <a class="sh-profile" href="#home" data-nav="home">
+            <span class="sh-avatar" aria-hidden="true">@initial</span>
+            <span class="sh-profile-name">@name</span>
+        </a>
+
+        <nav class="sh-nav" aria-label="Main">
+            <span class="sh-nav-item is-disabled" aria-disabled="true">browse</span>
+            <a class="sh-nav-item" href="#friends" data-nav="friends">friends</a>
+            <a class="sh-nav-item" href="#notifications" data-nav="notifications">notification</a>
+            <span class="sh-nav-item is-disabled" aria-disabled="true">settings</span>
+        </nav>
+
+        <form class="sh-logout" asp-controller="Login" asp-action="Logout" method="post">
+            <button type="submit">log out</button>
+        </form>
+    </header>
+
+    <main class="sh-main">
+        <noscript><p class="sh-empty">scienthub needs JavaScript to be turned on.</p></noscript>
+
+        <!-- home -->
+        <section id="view-home" aria-label="Home">
+            <div class="sh-home">
+                <section class="sh-panel" aria-labelledby="feed-title">
+                    <h2 class="sh-panel-title" id="feed-title">Publications</h2>
+                    <div id="feed-body"></div>
+                </section>
+
+                <aside class="sh-side" aria-label="Search and projects">
+                    <form class="sh-search" id="home-search-form" role="search">
+                        <label class="sh-visually-hidden" for="home-search">Search for people</label>
+                        <input id="home-search" type="search" placeholder="Search for people" maxlength="64" autocomplete="off" />
+                        <button type="submit">search</button>
+                    </form>
+
+                    <button class="sh-tile" type="button" disabled>
+                        Create new project
+                        <span class="sh-tile-note">Not available yet</span>
+                    </button>
+
+                    <button class="sh-tile" type="button" disabled>
+                        Modify project
+                        <span class="sh-tile-note">Not available yet</span>
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- friends -->
+        <section id="view-friends" aria-label="Friends" hidden>
+            <div class="sh-stack">
+                <section class="sh-panel" aria-labelledby="requests-title">
+                    <h2 class="sh-panel-title" id="requests-title">Requests</h2>
+                    <p class="sh-empty">No friend requests.</p>
+                </section>
+
+                <section class="sh-panel" aria-labelledby="add-title">
+                    <h2 class="sh-panel-title" id="add-title">Add friend</h2>
+
+                    <form class="sh-search sh-search-spaced" id="friend-search-form" role="search">
+                        <label class="sh-visually-hidden" for="friend-search">Search for people</label>
+                        <input id="friend-search" type="search" placeholder="Search for people" maxlength="64" autocomplete="off" />
+                        <button type="submit">search</button>
+                    </form>
+
+                    <div id="people-body"></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- notifications -->
+        <section id="view-notifications" aria-label="Notifications" hidden>
+            <div class="sh-stack">
+                <section class="sh-panel" aria-labelledby="notifications-title">
+                    <h2 class="sh-panel-title" id="notifications-title">Notifications</h2>
+                    <p class="sh-empty">No notifications.</p>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="~/Views/Home/Index.cshtml.js" asp-append-version="true"></script>
+</body>
+</html>

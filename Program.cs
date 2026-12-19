@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Neo4j.Driver;
 using scienthub.Models;
@@ -49,6 +50,15 @@ builder.Services.AddSingleton<IDriver>(_ =>
 
 builder.Services.AddSingleton<IUserGraphService, UserGraphService>();
 
+// Sign-in state: a random token in an HttpOnly cookie, matched against the MySQL `session` table
+// (see Database/session.sql). [Authorize] sends anonymous visitors to /Login.
+builder.Services
+    .AddAuthentication(SessionAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(
+        SessionAuthenticationHandler.SchemeName, _ => { });
+
+builder.Services.AddScoped<ISessionService, SessionService>();
+
 var app = builder.Build();
 
 // HTTP pipeline
@@ -62,6 +72,7 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();   // replaces app.UseStaticFiles()

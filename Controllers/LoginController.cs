@@ -15,12 +15,18 @@ namespace YourProject.Controllers
 
         private readonly ApplicationDbContext _db;
         private readonly IUserGraphService _graph;
+        private readonly ISessionService _sessions;
         private readonly ILogger<LoginController> _logger;
 
-        public LoginController(ApplicationDbContext db, IUserGraphService graph, ILogger<LoginController> logger)
+        public LoginController(
+            ApplicationDbContext db,
+            IUserGraphService graph,
+            ISessionService sessions,
+            ILogger<LoginController> logger)
         {
             _db = db;
             _graph = graph;
+            _sessions = sessions;
             _logger = logger;
         }
 
@@ -28,27 +34,59 @@ namespace YourProject.Controllers
         [HttpGet]
         public IActionResult Index()
         {
+            // Already signed in: nothing to do here, go to the home page.
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View(new LoginViewModel());
         }
 
         // POST: /Login
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Index(LoginViewModel model)
+        public async Task<IActionResult> Index(LoginViewModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            // TODO: replace with real authentication
-            if (model.Username == "admin" && model.Password == "password")
+            // The table's utf8mb4_0900_ai_ci collation makes the username match case-insensitive,
+            // the same rule Signup uses to keep usernames unique.
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.UsernameUser == model.Username);
+
+            var verified = false;
+            if (user?.PasswordUser is not null)
             {
-                return RedirectToAction("Index", "Home");
+                verified = Hasher.VerifyHashedPassword(user, user.PasswordUser, model.Password)
+                    != PasswordVerificationResult.Failed;
+            }
+            else
+            {
+                // Unknown username: hash anyway so the response time doesn't reveal which usernames exist.
+                Hasher.HashPassword(new AppUser(), model.Password);
             }
 
-            ModelState.AddModelError(string.Empty, "Invalid username or password.");
-            return View(model);
+            if (!verified || user is null)
+            {
+                // Same message for "no such user" and "wrong password" on purpose.
+                ModelState.AddModelError(string.Empty, "Invalid username or password.");
+                return View(model);
+            }
+
+            await _sessions.StartAsync(HttpContext, user.IdUser, HttpContext.RequestAborted);
+            return RedirectToAction("Index", "Home");
+        }
+
+        // POST: /Login/Logout
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _sessions.EndAsync(HttpContext, HttpContext.RequestAborted);
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: /Login/Signup

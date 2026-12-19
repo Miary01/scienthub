@@ -60,15 +60,9 @@
                         <button type="submit">search</button>
                     </form>
 
-                    <button class="sh-tile" type="button" disabled>
-                        Create new project
-                        <span class="sh-tile-note">Not available yet</span>
-                    </button>
+                    <a class="sh-tile" asp-controller="Projects" asp-action="Editor">Create new project</a>
 
-                    <button class="sh-tile" type="button" disabled>
-                        Modify project
-                        <span class="sh-tile-note">Not available yet</span>
-                    </button>
+                    <a class="sh-tile" asp-controller="Projects" asp-action="Modify">Modify project</a>
                 </aside>
             </div>
         </section>

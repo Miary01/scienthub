@@ -64,6 +64,18 @@
         }
     }
 
+    // Same-origin links to the app's own project files only (PDF, cover picture).
+    function localUrl(value) {
+        try {
+            const url = new URL(value, window.location.origin);
+            return url.origin === window.location.origin && url.pathname.indexOf("/Projects/Asset/") === 0
+                ? url.pathname + url.search
+                : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
     function message(text) {
         return el("p", "sh-empty", text);
     }
@@ -115,6 +127,31 @@
             card.append(el("p", "sh-pub-body",
                 item.title && item.title.trim() ? item.title : "Untitled publication"));
 
+            if (item.topic && item.topic.trim()) {
+                card.append(el("span", "sh-pub-topic", item.topic));
+            }
+            if (item.description && item.description.trim()) {
+                card.append(el("p", "sh-pub-desc", item.description));
+            }
+
+            const coverUrl = item.coverUrl ? localUrl(item.coverUrl) : null;
+            if (coverUrl) {
+                const cover = el("img", "sh-pub-cover");
+                cover.src = coverUrl;
+                cover.alt = "";
+                cover.loading = "lazy";
+                card.append(cover);
+            }
+
+            const pdfUrl = item.pdfUrl ? localUrl(item.pdfUrl) : null;
+            if (pdfUrl) {
+                const pdfLink = el("a", "sh-pub-link", "Read PDF");
+                pdfLink.href = pdfUrl;
+                pdfLink.target = "_blank";
+                pdfLink.rel = "noopener noreferrer";
+                card.append(pdfLink);
+            }
+
             const url = item.folderUrl ? safeUrl(item.folderUrl) : null;
             if (url) {
                 const link = el("a", "sh-pub-link", "Open online folder");
@@ -122,7 +159,7 @@
                 link.target = "_blank";
                 link.rel = "noopener noreferrer";
                 card.append(link);
-            } else if (item.folder && item.folder.trim()) {
+            } else if (!pdfUrl && item.folder && item.folder.trim()) {
                 card.append(el("span", "sh-pub-folder", "Folder: " + item.folder));
             }
 

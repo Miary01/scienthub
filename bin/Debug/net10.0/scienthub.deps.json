@@ -11,7 +11,8 @@
           "Microsoft.EntityFrameworkCore": "10.0.16",
           "Microsoft.EntityFrameworkCore.Design": "10.0.16",
           "Microting.EntityFrameworkCore.MySql": "10.0.16",
-          "Neo4j.Driver": "6.5.1"
+          "Neo4j.Driver": "6.5.1",
+          "SMBLibrary": "1.5.8.1"
         },
         "runtime": {
           "scienthub.dll": {}
@@ -417,6 +418,14 @@
           }
         }
       },
+      "SMBLibrary/1.5.8.1": {
+        "runtime": {
+          "lib/netstandard2.0/SMBLibrary.dll": {
+            "assemblyVersion": "1.5.8.1",
+            "fileVersion": "1.5.8.1"
+          }
+        }
+      },
       "System.CodeDom/6.0.0": {
         "runtime": {
           "lib/net6.0/System.CodeDom.dll": {
@@ -618,6 +627,13 @@
       "sha512": "sha512-pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A==",
       "path": "newtonsoft.json/13.0.4",
       "hashPath": "newtonsoft.json.13.0.4.nupkg.sha512"
+    },
+    "SMBLibrary/1.5.8.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-C7fVrj7AiF9C9E3VwEVJgQIeml1qKea7blhtIpK6eZsgoVI7r6iniKRUWHBDEFa9msq24AdJmpLUrbXjeoH2EQ==",
+      "path": "smblibrary/1.5.8.1",
+      "hashPath": "smblibrary.1.5.8.1.nupkg.sha512"
     },
     "System.CodeDom/6.0.0": {
       "type": "package",

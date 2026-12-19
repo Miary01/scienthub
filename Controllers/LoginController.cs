@@ -16,17 +16,20 @@ namespace YourProject.Controllers
         private readonly ApplicationDbContext _db;
         private readonly IUserGraphService _graph;
         private readonly ISessionService _sessions;
+        private readonly IProjectStorage _storage;
         private readonly ILogger<LoginController> _logger;
 
         public LoginController(
             ApplicationDbContext db,
             IUserGraphService graph,
             ISessionService sessions,
+            IProjectStorage storage,
             ILogger<LoginController> logger)
         {
             _db = db;
             _graph = graph;
             _sessions = sessions;
+            _storage = storage;
             _logger = logger;
         }
 
@@ -108,6 +111,15 @@ namespace YourProject.Controllers
 
             var username = model.Username;
 
+            // The username becomes a folder name on the Windows file server. Windows drops trailing dots and
+            // reserves names like CON/NUL, so refuse the few usernames that cannot be a safe folder.
+            if (!SmbPaths.IsSafeFolderName(username))
+            {
+                ModelState.AddModelError(nameof(model.Username),
+                    "That username can't be used: it can't end with a dot or be a reserved name such as CON or NUL.");
+                return View(model);
+            }
+
             // The table's utf8mb4_0900_ai_ci collation makes this comparison case-insensitive.
             if (await _db.Users.AnyAsync(u => u.UsernameUser == username))
             {
@@ -136,6 +148,30 @@ namespace YourProject.Controllers
                 _logger.LogError(ex,
                     "User {UserId} ({Username}) was saved to MySQL but the Neo4j node could not be created.",
                     user.IdUser, username);
+            }
+
+            // Create the user's folder on the SMB file server. Same rule as Neo4j: MySQL is the source of truth,
+            // so a file-server problem must not undo the signup. The folder is created again (it is idempotent)
+            // the first time the user saves a project.
+            if (_storage.IsConfigured)
+            {
+                try
+                {
+                    using var smbCts = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
+                    smbCts.CancelAfter(TimeSpan.FromSeconds(25));
+
+                    await _storage.EnsureUserFolderAsync(username, smbCts.Token);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex,
+                        "User {UserId} ({Username}) was saved to MySQL but the SMB folder could not be created.",
+                        user.IdUser, username);
+                }
+            }
+            else
+            {
+                _logger.LogWarning("Smb settings are missing: no folder was created for user {Username}.", username);
             }
 
             // Post/Redirect/Get so a refresh doesn't resubmit the form.

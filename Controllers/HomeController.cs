@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using scienthub.Models;
+using scienthub.Services;
 
 namespace scienthub.Controllers;
 
@@ -30,8 +31,8 @@ public class HomeController : Controller
         return View();
     }
 
-    // GET /Home/Feed -> JSON. Publications as stored: article (name + folder) joined to its
-    // author through `written`, newest first.
+    // GET /Home/Feed -> JSON. Browse: published projects (article joined to its author through
+    // `written`), newest first. Drafts never show up here.
     [Authorize]
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -41,13 +42,27 @@ public class HomeController : Controller
             from w in _db.Writtens
             join a in _db.Articles on w.ArticleId equals (int?)a.IdArticle
             join u in _db.Users on w.UserId equals (int?)u.IdUser
+            where a.IsPublishedArticle
             orderby a.IdArticle descending
-            select new PublicationItem(a.IdArticle, u.UsernameUser, a.NameArticle, a.FolderNameArticle))
+            select new PublicationItem(a.IdArticle, u.UsernameUser, a.NameArticle, a.FolderNameArticle,
+                a.DescriptionArticle, a.TopicArticle, a.PictureArticle))
             .AsNoTracking()
             .Take(MaxPublications)
             .ToListAsync(cancellationToken);
 
-        return Json(publications);
+        // Projects made in the editor (their folder is a plain folder name, not a web address) get links to the
+        // PDF and the picture. Both go through ProjectsController.Asset, which checks the project is published.
+        var items = publications.Select(p => !SmbPaths.IsSafeFolderName(p.Folder)
+            ? p
+            : p with
+            {
+                PdfUrl = Url.Action("Asset", "Projects", new { id = p.Id, name = "main.pdf" }),
+                CoverUrl = string.IsNullOrEmpty(p.Picture)
+                    ? null
+                    : Url.Action("Asset", "Projects", new { id = p.Id, name = p.Picture })
+            }).ToList();
+
+        return Json(items);
     }
 
     // GET /Home/People?q=... -> JSON. Other accounts whose username contains q (all of them when q is empty).
@@ -95,8 +110,16 @@ public class HomeController : Controller
 }
 
 /// <summary>One publication in the home feed.</summary>
-public sealed record PublicationItem(int Id, string? Author, string? Title, string? Folder)
+public sealed record PublicationItem(
+    int Id, string? Author, string? Title, string? Folder,
+    string? Description, string? Topic, string? Picture)
 {
+    /// <summary>Link to the compiled PDF of a project made in the editor.</summary>
+    public string? PdfUrl { get; init; }
+
+    /// <summary>Link to the project's cover picture, when it has one.</summary>
+    public string? CoverUrl { get; init; }
+
     /// <summary>The folder as a clickable address, only when it really is an http(s) URL.</summary>
     public string? FolderUrl =>
         Uri.TryCreate(Folder, UriKind.Absolute, out var uri) &&

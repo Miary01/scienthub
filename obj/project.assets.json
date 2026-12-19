@@ -520,6 +520,19 @@
           }
         }
       },
+      "SMBLibrary/1.5.8.1": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/SMBLibrary.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/SMBLibrary.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "System.CodeDom/6.0.0": {
         "type": "package",
         "compile": {
@@ -1982,6 +1995,23 @@
         "packageIcon.png"
       ]
     },
+    "SMBLibrary/1.5.8.1": {
+      "sha512": "C7fVrj7AiF9C9E3VwEVJgQIeml1qKea7blhtIpK6eZsgoVI7r6iniKRUWHBDEFa9msq24AdJmpLUrbXjeoH2EQ==",
+      "type": "package",
+      "path": "smblibrary/1.5.8.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net20/SMBLibrary.dll",
+        "lib/net20/SMBLibrary.xml",
+        "lib/net40/SMBLibrary.dll",
+        "lib/net40/SMBLibrary.xml",
+        "lib/netstandard2.0/SMBLibrary.dll",
+        "lib/netstandard2.0/SMBLibrary.xml",
+        "smblibrary.1.5.8.1.nupkg.sha512",
+        "smblibrary.nuspec"
+      ]
+    },
     "System.CodeDom/6.0.0": {
       "sha512": "CPc6tWO1LAer3IzfZufDBRL+UZQcj5uS207NHALQzP84Vp/z6wF0Aa0YZImOQY8iStY0A2zI/e3ihKNPfUm8XA==",
       "type": "package",
@@ -2174,7 +2204,8 @@
       "Microsoft.EntityFrameworkCore >= 10.0.16",
       "Microsoft.EntityFrameworkCore.Design >= 10.0.16",
       "Microting.EntityFrameworkCore.MySql >= 10.0.16",
-      "neo4j.Driver >= 6.5.1"
+      "Neo4j.Driver >= 6.5.1",
+      "SMBlibrary >= 1.5.8.1"
     ]
   },
   "packageFolders": {
@@ -2236,9 +2267,13 @@
             "target": "Package",
             "version": "[10.0.16, )"
           },
-          "neo4j.Driver": {
+          "Neo4j.Driver": {
             "target": "Package",
             "version": "[6.5.1, )"
+          },
+          "SMBlibrary": {
+            "target": "Package",
+            "version": "[1.5.8.1, )"
           }
         },
         "imports": [

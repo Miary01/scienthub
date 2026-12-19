@@ -435,7 +435,7 @@ a.sh-nav-item:focus-visible {
     box-shadow: 0 0 24px rgba(var(--sh-accent-rgb), 0.35);
 }
 
-/* ---------- Project tiles (not wired up yet, so rendered disabled) ---------- */
+/* ---------- Project tiles (links to the project editor) ---------- */
 
 .sh-tile {
     display: flex;
@@ -460,6 +460,44 @@ a.sh-nav-item:focus-visible {
 
 .sh-tile:disabled {
     cursor: not-allowed;
+}
+
+a.sh-tile {
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+a.sh-tile:hover,
+a.sh-tile:focus-visible {
+    color: var(--sh-accent);
+    border-color: var(--sh-accent);
+    box-shadow: 0 0 18px rgba(var(--sh-accent-rgb), 0.15);
+}
+
+/* ---------- Browse: extras on a published project ---------- */
+
+.sh-pub-topic {
+    display: inline-block;
+    margin: 4px 0 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sh-accent);
+}
+
+.sh-pub-desc {
+    margin-top: 6px;
+    color: var(--sh-muted);
+}
+
+.sh-pub-cover {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    margin-top: 10px;
+    object-fit: cover;
+    border: 1px solid var(--sh-line-strong);
 }
 
 .sh-tile-note {

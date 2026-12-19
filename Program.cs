@@ -62,6 +62,18 @@ builder.Services
 
 builder.Services.AddScoped<ISessionService, SessionService>();
 
+// Project files live on a Windows (SMB) share: \\{Smb:Host}\{Smb:ShareName}\{username}\{project}\...
+// Host/Username/Password come from user secrets (or the Smb__Host, Smb__Username, Smb__Password environment
+// variables). Nothing is contacted at startup, so the site still boots when the file server is down.
+var smb = builder.Configuration.GetSection("Smb").Get<SmbOptions>() ?? new SmbOptions();
+builder.Services.AddSingleton(smb);
+builder.Services.AddSingleton<IProjectStorage, SmbProjectStorage>();
+
+// pdflatex (or Latex:Command) must be installed on the machine that runs the app.
+var latex = builder.Configuration.GetSection("Latex").Get<LatexOptions>() ?? new LatexOptions();
+builder.Services.AddSingleton(latex);
+builder.Services.AddSingleton<ILatexCompiler, LatexCompiler>();
+
 var app = builder.Build();
 
 // HTTP pipeline

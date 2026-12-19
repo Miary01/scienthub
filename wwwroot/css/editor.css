@@ -1,0 +1,326 @@
+/* Project editor page (Views/Projects/Editor.cshtml). Loaded after app.css, reuses its tokens. */
+
+.ed-body .sh-main {
+    max-width: 1720px;
+}
+
+.ed-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.ed-title {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.ed-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sh-muted);
+}
+
+.ed-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 340px;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.ed-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 620px;
+    height: calc(100vh - 190px);
+    padding: 18px;
+}
+
+.ed-side {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+}
+
+.ed-card {
+    padding: 22px 20px 24px;
+}
+
+.ed-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.ed-pane-title {
+    margin: 0 auto 0 0;
+}
+
+.ed-status {
+    font-size: 0.72rem;
+    color: var(--sh-muted);
+}
+
+/* ---- editor ---- */
+
+.ed-code {
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--sh-line-strong);
+    background: rgba(4, 9, 15, 0.7);
+}
+
+.ed-code textarea {
+    width: 100%;
+    height: 100%;
+    padding: 10px;
+    resize: none;
+    font: inherit;
+    color: var(--sh-text);
+    background: transparent;
+    border: 0;
+}
+
+.ed-code .CodeMirror {
+    height: 100%;
+    font-family: inherit;
+    font-size: 0.85rem;
+    background: transparent;
+}
+
+.ed-code .CodeMirror-gutters {
+    background: rgba(4, 9, 15, 0.5);
+    border-right: 1px solid var(--sh-line);
+}
+
+/* ---- PDF ---- */
+
+.ed-pdf-wrap {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--sh-line-strong);
+    background: rgba(4, 9, 15, 0.7);
+}
+
+.ed-pdf-wrap .sh-empty {
+    margin: auto;
+}
+
+.ed-pdf {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+}
+
+.ed-log {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: var(--sh-muted);
+}
+
+.ed-log summary {
+    cursor: pointer;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.ed-log pre {
+    max-height: 180px;
+    margin: 8px 0 0;
+    padding: 10px;
+    overflow: auto;
+    white-space: pre-wrap;
+    color: var(--sh-text);
+    background: rgba(4, 9, 15, 0.8);
+    border: 1px solid var(--sh-line-strong);
+}
+
+/* ---- online folder ---- */
+
+.ed-path {
+    margin-bottom: 14px;
+    font-size: 0.75rem;
+    color: var(--sh-muted);
+    overflow-wrap: anywhere;
+}
+
+.ed-files {
+    display: grid;
+    gap: 8px;
+    max-height: 260px;
+    margin: 0 0 14px;
+    padding: 0;
+    overflow: auto;
+    list-style: none;
+}
+
+.ed-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    background: rgba(4, 9, 15, 0.55);
+    border: 1px solid var(--sh-line-strong);
+}
+
+.ed-file-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    color: var(--sh-accent);
+    background: rgba(var(--sh-accent-rgb), 0.1);
+    border: 1px solid var(--sh-line-strong);
+}
+
+.ed-file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--sh-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+a.ed-file-name[href]:hover {
+    color: var(--sh-accent);
+    text-decoration: underline;
+}
+
+.ed-file-size {
+    flex: none;
+    font-size: 0.7rem;
+    color: var(--sh-muted);
+}
+
+.ed-file-remove {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font: inherit;
+    line-height: 1;
+    color: var(--sh-danger);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.ed-file-remove:hover {
+    border-color: var(--sh-danger);
+}
+
+/* ---- project form ---- */
+
+.ed-field {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.ed-field > span {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sh-muted);
+}
+
+.ed-input,
+.ed-select {
+    width: 100%;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--sh-text);
+    background: rgba(4, 9, 15, 0.7);
+    border: 1px solid var(--sh-line-strong);
+    border-radius: 2px;
+}
+
+textarea.ed-input {
+    resize: vertical;
+}
+
+.ed-select {
+    width: auto;
+    max-width: 280px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.ed-cover-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ed-cover {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border: 1px solid var(--sh-line-strong);
+}
+
+.ed-publish-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.ed-state {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sh-muted);
+}
+
+.ed-state.is-live {
+    color: var(--sh-ok);
+}
+
+.sh-toast.is-ok {
+    border-color: var(--sh-ok);
+}
+
+/* label styled as a button */
+label.sh-btn {
+    display: inline-block;
+}
+
+@media (max-width: 1280px) {
+    .ed-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .ed-side {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .ed-grid,
+    .ed-side {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ed-pane {
+        height: 70vh;
+        min-height: 420px;
+    }
+}

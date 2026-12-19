@@ -1,0 +1,157 @@
+@model EditorViewModel
+@{
+    // Create / modify a project: LaTeX editor | PDF preview | online folder + project form.
+    // Same look as the home page (Layout = null, app.css). Behaviour lives in Editor.cshtml.js.
+    ViewData["Title"] = "Editor";
+    Layout = null;
+    var name = User.Identity?.Name ?? string.Empty;
+    var initial = name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - scienthub</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
+</head>
+<body class="sh-body ed-body"
+      data-id="@Model.Id"
+      data-username="@name"
+      data-published="@(Model.Published ? "true" : "false")"
+      data-picture="@Model.Picture"
+      data-folder="@Model.Folder"
+      data-login-url="@Url.Action("Index", "Login")"
+      data-editor-url="@Url.Action("Editor", "Projects")"
+      data-mine-url="@Url.Action("Mine", "Projects")"
+      data-source-url="@Url.Action("Source", "Projects")"
+      data-files-url="@Url.Action("Files", "Projects")"
+      data-asset-url="@Url.Action("Asset", "Projects")"
+      data-save-url="@Url.Action("Save", "Projects")"
+      data-compile-url="@Url.Action("Compile", "Projects")"
+      data-upload-url="@Url.Action("Upload", "Projects")"
+      data-cover-url="@Url.Action("Cover", "Projects")"
+      data-delete-url="@Url.Action("DeleteFile", "Projects")"
+      data-publish-url="@Url.Action("Publish", "Projects")">
+
+    <header class="sh-topbar">
+        <a class="sh-profile" href="@Url.Action("Index", "Home")#home">
+            <span class="sh-avatar" aria-hidden="true">@initial</span>
+            <span class="sh-profile-name">@name</span>
+        </a>
+
+        <nav class="sh-nav" aria-label="Main">
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#home">browse</a>
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#friends">friends</a>
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#notifications">notification</a>
+            <span class="sh-nav-item is-disabled" aria-disabled="true">settings</span>
+        </nav>
+
+        <form class="sh-logout" asp-controller="Login" asp-action="Logout" method="post">
+            <button type="submit">log out</button>
+        </form>
+    </header>
+
+    @Html.AntiForgeryToken()
+
+    <main class="sh-main">
+        <noscript><p class="sh-empty">scienthub needs JavaScript to be turned on.</p></noscript>
+
+        <div class="ed-head">
+            <h1 class="ed-title">Editor</h1>
+            <label class="ed-switch">
+                <span>project</span>
+                <select id="project-switch" class="ed-select" aria-label="Switch project">
+                    <option value="">New project</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="ed-grid">
+            <!-- LaTeX editor -->
+            <section class="sh-panel ed-pane" aria-label="LaTeX editor">
+                <div class="ed-toolbar">
+                    <h2 class="sh-panel-title ed-pane-title">main.tex</h2>
+                    <span class="ed-status" id="save-status" role="status"></span>
+                    <button class="sh-btn" type="button" id="save-btn">save</button>
+                    <button class="sh-btn" type="button" id="compile-btn">compile</button>
+                </div>
+                <div class="ed-code"><textarea id="tex" spellcheck="false" aria-label="LaTeX source"></textarea></div>
+            </section>
+
+            <!-- PDF view -->
+            <section class="sh-panel ed-pane" aria-label="PDF preview">
+                <div class="ed-toolbar">
+                    <h2 class="sh-panel-title ed-pane-title">PDF</h2>
+                </div>
+                <div class="ed-pdf-wrap">
+                    <p class="sh-empty" id="pdf-empty">No PDF yet. Press compile.</p>
+                    <iframe id="pdf-frame" class="ed-pdf" title="PDF preview" hidden></iframe>
+                </div>
+                <details class="ed-log" id="log-box" hidden>
+                    <summary>compiler log</summary>
+                    <pre id="log"></pre>
+                </details>
+            </section>
+
+            <aside class="ed-side" aria-label="Online folder and project details">
+                <!-- Online folder -->
+                <section class="sh-panel ed-card" aria-labelledby="folder-title">
+                    <h2 class="sh-panel-title" id="folder-title">Online folder</h2>
+                    <p class="ed-path" id="folder-path">Save the project to create its online folder.</p>
+                    <ul class="ed-files" id="file-list"></ul>
+                    <label class="sh-btn ed-upload" id="upload-label" hidden>
+                        upload file
+                        <input type="file" id="file-input" hidden />
+                    </label>
+                </section>
+
+                <!-- Project form -->
+                <section class="sh-panel ed-card" aria-labelledby="form-title">
+                    <h2 class="sh-panel-title" id="form-title">Project</h2>
+
+                    <label class="ed-field">
+                        <span>project name</span>
+                        <input class="ed-input" id="project-name" type="text" maxlength="120" value="@Model.Name" autocomplete="off" />
+                    </label>
+
+                    <div class="ed-field">
+                        <span>import picture</span>
+                        <div class="ed-cover-row">
+                            <img class="ed-cover" id="cover-preview" alt="Project picture" hidden />
+                            <label class="sh-btn">
+                                choose picture
+                                <input type="file" id="cover-input" accept="image/png,image/jpeg,image/webp" hidden />
+                            </label>
+                        </div>
+                    </div>
+
+                    <label class="ed-field">
+                        <span>description</span>
+                        <textarea class="ed-input" id="project-description" rows="4" maxlength="2000">@Model.Description</textarea>
+                    </label>
+
+                    <label class="ed-field">
+                        <span>topic</span>
+                        <input class="ed-input" id="project-topic" type="text" maxlength="100" value="@Model.Topic" autocomplete="off" />
+                    </label>
+
+                    <div class="ed-publish-row">
+                        <span class="ed-state" id="pub-state">draft</span>
+                        <button class="sh-btn" type="button" id="publish-btn">publish</button>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <div class="sh-toast" id="sh-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/stex/stex.min.js"></script>
+    <script src="~/Views/Projects/Editor.cshtml.js" asp-append-version="true"></script>
+</body>
+</html>

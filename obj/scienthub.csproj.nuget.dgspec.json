@@ -63,6 +63,10 @@
             "Neo4j.Driver": {
               "target": "Package",
               "version": "[6.5.1, )"
+            },
+            "SMBLibrary": {
+              "target": "Package",
+              "version": "[1.5.8.1, )"
             }
           },
           "imports": [

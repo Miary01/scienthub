@@ -17,7 +17,9 @@
 <body class="sh-body"
       data-feed-url="@Url.Action("Feed", "Home")"
       data-people-url="@Url.Action("People", "Home")"
-      data-login-url="@Url.Action("Index", "Login")">
+      data-login-url="@Url.Action("Index", "Login")"
+      data-relations-url="@Url.Action("Relations", "Friends")"
+      data-act-url="@Url.Action("Act", "Friends")">
 
     <header class="sh-topbar">
         <a class="sh-profile" href="#home" data-nav="home">
@@ -26,9 +28,9 @@
         </a>
 
         <nav class="sh-nav" aria-label="Main">
-            <span class="sh-nav-item is-disabled" aria-disabled="true">browse</span>
+            <a class="sh-nav-item" href="#home" data-nav="home">browse</a>
             <a class="sh-nav-item" href="#friends" data-nav="friends">friends</a>
-            <a class="sh-nav-item" href="#notifications" data-nav="notifications">notification</a>
+            <a class="sh-nav-item" href="#notifications" data-nav="notifications">notification<span class="sh-badge" id="notification-badge" hidden></span></a>
             <span class="sh-nav-item is-disabled" aria-disabled="true">settings</span>
         </nav>
 
@@ -36,6 +38,9 @@
             <button type="submit">log out</button>
         </form>
     </header>
+
+    @* Read by the script and sent as the RequestVerificationToken header on friend actions. *@
+    @Html.AntiForgeryToken()
 
     <main class="sh-main">
         <noscript><p class="sh-empty">scienthub needs JavaScript to be turned on.</p></noscript>
@@ -73,7 +78,12 @@
             <div class="sh-stack">
                 <section class="sh-panel" aria-labelledby="requests-title">
                     <h2 class="sh-panel-title" id="requests-title">Requests</h2>
-                    <p class="sh-empty">No friend requests.</p>
+                    <div id="requests-body"><p class="sh-empty">Loading&hellip;</p></div>
+                </section>
+
+                <section class="sh-panel" aria-labelledby="my-friends-title">
+                    <h2 class="sh-panel-title" id="my-friends-title">My friends</h2>
+                    <div id="friends-body"><p class="sh-empty">Loading&hellip;</p></div>
                 </section>
 
                 <section class="sh-panel" aria-labelledby="add-title">
@@ -95,11 +105,13 @@
             <div class="sh-stack">
                 <section class="sh-panel" aria-labelledby="notifications-title">
                     <h2 class="sh-panel-title" id="notifications-title">Notifications</h2>
-                    <p class="sh-empty">No notifications.</p>
+                    <div id="notifications-body"><p class="sh-empty">Loading&hellip;</p></div>
                 </section>
             </div>
         </section>
     </main>
+
+    <div class="sh-toast" id="sh-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="~/Views/Home/Index.cshtml.js" asp-append-version="true"></script>
 </body>

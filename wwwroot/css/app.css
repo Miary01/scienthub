@@ -469,6 +469,106 @@ a.sh-nav-item:focus-visible {
     text-transform: none;
 }
 
+/* ---------- Friends: action buttons, status tags, notification badge, toast ---------- */
+
+.sh-person {
+    flex-wrap: wrap;
+}
+
+.sh-person-name {
+    flex: 1 1 8rem;
+}
+
+.sh-notice-text {
+    color: var(--sh-muted);
+}
+
+.sh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.sh-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--sh-muted);
+}
+
+.sh-btn {
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--sh-accent);
+    background: rgba(var(--sh-accent-rgb), 0.08);
+    border: 1px solid var(--sh-accent);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.sh-btn:hover:not(:disabled),
+.sh-btn:focus-visible {
+    color: #04121a;
+    background: var(--sh-accent);
+    box-shadow: 0 0 18px rgba(var(--sh-accent-rgb), 0.3);
+}
+
+.sh-btn-danger {
+    color: var(--sh-danger);
+    background: rgba(255, 107, 122, 0.08);
+    border-color: var(--sh-danger);
+}
+
+.sh-btn-danger:hover:not(:disabled),
+.sh-btn-danger:focus-visible {
+    color: #1a0509;
+    background: var(--sh-danger);
+    box-shadow: 0 0 18px rgba(255, 107, 122, 0.3);
+}
+
+.sh-btn:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
+.sh-badge {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 8px;
+    padding: 0 5px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: #04121a;
+    background: var(--sh-accent);
+    border-radius: 9px;
+    box-shadow: 0 0 10px rgba(var(--sh-accent-rgb), 0.5);
+}
+
+.sh-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 20;
+    max-width: min(92vw, 520px);
+    padding: 10px 16px;
+    transform: translateX(-50%);
+    color: var(--sh-text);
+    background: rgba(9, 15, 24, 0.96);
+    border: 1px solid var(--sh-danger);
+    border-radius: 2px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 900px) {

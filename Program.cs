@@ -50,6 +50,9 @@ builder.Services.AddSingleton<IDriver>(_ =>
 
 builder.Services.AddSingleton<IUserGraphService, UserGraphService>();
 
+// Friend requests, friendships (FRIEND_WITH edges) and removal confirmations, all in Neo4j.
+builder.Services.AddSingleton<IFriendGraphService, FriendGraphService>();
+
 // Sign-in state: a random token in an HttpOnly cookie, matched against the MySQL `session` table
 // (see Database/session.sql). [Authorize] sends anonymous visitors to /Login.
 builder.Services

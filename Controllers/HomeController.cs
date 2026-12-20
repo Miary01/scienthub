@@ -26,8 +26,20 @@ public class HomeController : Controller
     // switched by Views/Home/Index.cshtml.js. Needs a session: anonymous visitors go to /Login.
     [Authorize]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
+        // My own picture for the top bar. Everyone else's arrives with the feed, people and friends lists.
+        var me = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
+        var picture = await _db.Users
+            .AsNoTracking()
+            .Where(u => u.IdUser == me)
+            .Select(u => new { u.PictureUser, u.PictureUpdatedAtUser })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        ViewData["AvatarUrl"] = picture is null
+            ? null
+            : ProfileController.AvatarUrl(Url, me, picture.PictureUser, picture.PictureUpdatedAtUser);
+
         return View();
     }
 
@@ -38,17 +50,34 @@ public class HomeController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Feed(CancellationToken cancellationToken)
     {
-        var publications = await (
+        var rows = await (
             from w in _db.Writtens
             join a in _db.Articles on w.ArticleId equals (int?)a.IdArticle
             join u in _db.Users on w.UserId equals (int?)u.IdUser
             where a.IsPublishedArticle
             orderby a.IdArticle descending
-            select new PublicationItem(a.IdArticle, u.UsernameUser, a.NameArticle, a.FolderNameArticle,
-                a.DescriptionArticle, a.TopicArticle, a.PictureArticle))
+            select new
+            {
+                a.IdArticle,
+                Author = u.UsernameUser,
+                AuthorId = u.IdUser,
+                u.PictureUser,
+                u.PictureUpdatedAtUser,
+                a.NameArticle,
+                a.FolderNameArticle,
+                a.DescriptionArticle,
+                a.TopicArticle,
+                a.PictureArticle
+            })
             .AsNoTracking()
             .Take(MaxPublications)
             .ToListAsync(cancellationToken);
+
+        var publications = rows.Select(r => new PublicationItem(r.IdArticle, r.Author, r.NameArticle, r.FolderNameArticle,
+            r.DescriptionArticle, r.TopicArticle, r.PictureArticle)
+        {
+            AvatarUrl = ProfileController.AvatarUrl(Url, r.AuthorId, r.PictureUser, r.PictureUpdatedAtUser)
+        }).ToList();
 
         // Projects made in the editor (their folder is a plain folder name, not a web address) get links to the
         // PDF and the picture. Both go through ProjectsController.Asset, which checks the project is published.
@@ -91,10 +120,13 @@ public class HomeController : Controller
         var found = await people
             .OrderBy(u => u.UsernameUser)
             .Take(MaxPeople)
-            .Select(u => new PersonItem(u.IdUser, u.UsernameUser!))
+            .Select(u => new { u.IdUser, Username = u.UsernameUser!, u.PictureUser, u.PictureUpdatedAtUser })
             .ToListAsync(cancellationToken);
 
-        return Json(found);
+        return Json(found.Select(u => new PersonItem(u.IdUser, u.Username)
+        {
+            AvatarUrl = ProfileController.AvatarUrl(Url, u.IdUser, u.PictureUser, u.PictureUpdatedAtUser)
+        }));
     }
 
     public IActionResult Privacy()
@@ -120,6 +152,9 @@ public sealed record PublicationItem(
     /// <summary>Link to the project's cover picture, when it has one.</summary>
     public string? CoverUrl { get; init; }
 
+    /// <summary>The author's profile picture, when they have one.</summary>
+    public string? AvatarUrl { get; init; }
+
     /// <summary>The folder as a clickable address, only when it really is an http(s) URL.</summary>
     public string? FolderUrl =>
         Uri.TryCreate(Folder, UriKind.Absolute, out var uri) &&
@@ -129,4 +164,8 @@ public sealed record PublicationItem(
 }
 
 /// <summary>Another account, as listed under "Add friend".</summary>
-public sealed record PersonItem(int Id, string Username);
+public sealed record PersonItem(int Id, string Username)
+{
+    /// <summary>The person's profile picture, when they have one.</summary>
+    public string? AvatarUrl { get; init; }
+}

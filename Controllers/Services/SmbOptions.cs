@@ -27,4 +27,14 @@ public sealed class LatexOptions
 
     /// <summary>Runs of the compiler per click. Two are needed for references and the table of contents.</summary>
     public int Passes { get; set; } = 2;
+
+    /// <summary>Run between the first and second pass when main.tex uses \bibliography{...}.</summary>
+    public string BibtexCommand { get; set; } = "bibtex";
+
+    /// <summary>
+    /// Extra command-line arguments for every pdflatex run. MiKTeX note: with "--disable-installer" it never stops
+    /// to download missing packages (which can outlast TimeoutSeconds on the first compile); without it the first
+    /// compile may be slow while MiKTeX installs what the document needs.
+    /// </summary>
+    public string[] ExtraArguments { get; set; } = Array.Empty<string>();
 }

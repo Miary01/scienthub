@@ -35,6 +35,8 @@
       data-upload-url="@Url.Action("Upload", "Projects")"
       data-cover-url="@Url.Action("Cover", "Projects")"
       data-delete-url="@Url.Action("DeleteFile", "Projects")"
+      data-newfolder-url="@Url.Action("NewFolder", "Projects")"
+      data-deletefolder-url="@Url.Action("DeleteFolder", "Projects")"
       data-publish-url="@Url.Action("Publish", "Projects")">
 
     <header class="sh-topbar">
@@ -101,12 +103,15 @@
                 <!-- Online folder -->
                 <section class="sh-panel ed-card" aria-labelledby="folder-title">
                     <h2 class="sh-panel-title" id="folder-title">Online folder</h2>
-                    <p class="ed-path" id="folder-path">Save the project to create its online folder.</p>
+                    <nav class="ed-path ed-crumbs" id="folder-path" aria-label="Folder path">Save the project to create its online folder.</nav>
                     <ul class="ed-files" id="file-list"></ul>
-                    <label class="sh-btn ed-upload" id="upload-label" hidden>
-                        upload file
-                        <input type="file" id="file-input" hidden />
-                    </label>
+                    <div class="ed-folder-actions" id="folder-actions" hidden>
+                        <label class="sh-btn ed-upload" id="upload-label">
+                            upload file
+                            <input type="file" id="file-input" hidden />
+                        </label>
+                        <button class="sh-btn" type="button" id="new-folder-btn">new folder</button>
+                    </div>
                 </section>
 
                 <!-- Project form -->

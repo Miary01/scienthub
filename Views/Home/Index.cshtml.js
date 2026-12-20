@@ -1,13 +1,14 @@
 // Collocated with Views/Home/Index.cshtml
-// Switches between the home, friends and notifications views and loads their data as JSON.
+// Switches between the home, friends, notifications and settings views and loads their data as JSON.
 // Also drives the friend buttons: add / accept / decline / cancel / remove (a removal has to be confirmed
 // by the other account, from its notifications).
+// Settings edits the profile: text fields (JSON) and the profile picture (cropped square in the browser, then uploaded).
 // Everything from the server is written with textContent, never innerHTML.
 (function () {
     "use strict";
 
-    const VIEWS = ["home", "friends", "notifications"];
-    const TITLES = { home: "Home", friends: "Friends", notifications: "Notifications" };
+    const VIEWS = ["home", "friends", "notifications", "settings"];
+    const TITLES = { home: "Home", friends: "Friends", notifications: "Notifications", settings: "Settings" };
 
     const config = document.body.dataset;
     const feedUrl = config.feedUrl;
@@ -15,6 +16,10 @@
     const loginUrl = config.loginUrl;
     const relationsUrl = config.relationsUrl;
     const actUrl = config.actUrl;
+    const profileUrl = config.profileUrl;
+    const profileSaveUrl = config.profileSaveUrl;
+    const avatarUploadUrl = config.avatarUploadUrl;
+    const avatarRemoveUrl = config.avatarRemoveUrl;
 
     const views = {};
     VIEWS.forEach(function (name) {
@@ -35,6 +40,18 @@
     const toast = document.getElementById("sh-toast");
     const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
 
+    const topbarAvatar = document.getElementById("topbar-avatar");
+    const settingsAvatar = document.getElementById("settings-avatar");
+    const profileStatus = document.getElementById("profile-status");
+    const profileBody = document.getElementById("profile-body");
+    const profileForm = document.getElementById("profile-form");
+    const profileSave = document.getElementById("profile-save");
+    const pictureInput = document.getElementById("picture-input");
+    const pictureChoose = document.getElementById("picture-choose");
+    const pictureRemove = document.getElementById("picture-remove");
+    const bioInput = document.getElementById("profile-bio");
+    const bioCount = document.getElementById("bio-count");
+
     // ---------- helpers ----------
 
     function el(tag, className, text) {
@@ -48,9 +65,40 @@
         return name && name.trim() ? name.trim().charAt(0).toUpperCase() : "?";
     }
 
-    function avatar(name, small) {
+    // Same-origin links to profile pictures only.
+    function avatarSource(value) {
+        try {
+            const url = new URL(value, window.location.origin);
+            return url.origin === window.location.origin && url.pathname.indexOf("/Profile/Avatar/") === 0
+                ? url.pathname + url.search
+                : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // Shows the profile picture over the initial letter. The letter stays when there is no picture or it fails to load.
+    function setPicture(node, url) {
+        const old = node.querySelector(".sh-avatar-img");
+        if (old) old.remove();
+        node.classList.remove("has-picture");
+
+        const source = url ? avatarSource(url) : null;
+        if (!source) return;
+
+        const img = el("img", "sh-avatar-img");
+        img.alt = "";
+        img.decoding = "async";
+        img.addEventListener("load", function () { node.classList.add("has-picture"); });
+        img.addEventListener("error", function () { img.remove(); });
+        img.src = source;
+        node.append(img);
+    }
+
+    function avatar(name, small, url) {
         const node = el("span", small ? "sh-avatar sh-avatar-sm" : "sh-avatar", initial(name));
         node.setAttribute("aria-hidden", "true");
+        setPicture(node, url);
         return node;
     }
 
@@ -121,7 +169,7 @@
             const card = el("li", "sh-card sh-pub");
 
             const head = el("div", "sh-pub-head");
-            head.append(avatar(item.author, true), el("span", "sh-pub-author", item.author || "Unknown author"));
+            head.append(avatar(item.author, true, item.avatarUrl), el("span", "sh-pub-author", item.author || "Unknown author"));
             card.append(head);
 
             card.append(el("p", "sh-pub-body",
@@ -201,7 +249,7 @@
         const list = el("ul", "sh-list");
         people.forEach(function (person) {
             const row = el("li", "sh-card sh-person");
-            row.append(avatar(person.username, false), el("span", "sh-person-name", person.username));
+            row.append(avatar(person.username, false, person.avatarUrl), el("span", "sh-person-name", person.username));
             row.append(friendActions(person.id, false));
             list.append(row);
         });
@@ -259,8 +307,10 @@
         });
     }
 
-    function notify(text) {
+    // Errors by default (red border); pass true for a confirmation (green border).
+    function notify(text, ok) {
         toast.textContent = text;
+        toast.classList.toggle("is-ok", !!ok);
         toast.hidden = false;
         window.clearTimeout(notify.timer);
         notify.timer = window.setTimeout(function () { toast.hidden = true; }, 6000);
@@ -331,7 +381,7 @@
 
     function personRow(person, text) {
         const row = el("li", "sh-card sh-person");
-        row.append(avatar(person.username, false), el("span", "sh-person-name", person.username));
+        row.append(avatar(person.username, false, person.avatarUrl), el("span", "sh-person-name", person.username));
         if (text) row.append(el("span", "sh-notice-text", text));
         row.append(friendActions(person.id, !!text));
         return row;
@@ -391,6 +441,254 @@
         renderFriendship();
     }
 
+    // ---------- settings: profile ----------
+
+    const PICTURE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+    const MAX_PICTURE_BYTES = 3 * 1024 * 1024;
+    const PICTURE_SIDE = 512;
+    const TEXT_FIELDS = ["fullName", "institution", "researchField", "website", "bio"];
+
+    const fields = {
+        fullName: document.getElementById("profile-fullname"),
+        institution: document.getElementById("profile-institution"),
+        researchField: document.getElementById("profile-field"),
+        website: document.getElementById("profile-website"),
+        bio: bioInput
+    };
+
+    let profileLoaded = false;
+
+    function showPicture(url) {
+        setPicture(settingsAvatar, url);
+        setPicture(topbarAvatar, url);
+        pictureRemove.hidden = !(url && avatarSource(url));
+    }
+
+    function clearErrors() {
+        TEXT_FIELDS.forEach(function (key) {
+            const box = document.getElementById("error-" + key);
+            box.hidden = true;
+            box.textContent = "";
+            fields[key].removeAttribute("aria-invalid");
+            fields[key].removeAttribute("aria-describedby");
+        });
+    }
+
+    function showFieldError(key, text) {
+        const box = document.getElementById("error-" + key);
+        if (!box || !fields[key]) {
+            notify(text);
+            return;
+        }
+        box.textContent = text;
+        box.hidden = false;
+        fields[key].setAttribute("aria-invalid", "true");
+        fields[key].setAttribute("aria-describedby", box.id);
+        fields[key].focus();
+    }
+
+    function updateBioCount() {
+        bioCount.textContent = bioInput.value.length + " / " + bioInput.maxLength;
+    }
+
+    function fillProfile(profile) {
+        TEXT_FIELDS.forEach(function (key) {
+            fields[key].value = profile[key] || "";
+        });
+        updateBioCount();
+        showPicture(profile.pictureUrl);
+    }
+
+    async function loadProfile() {
+        profileLoaded = true;
+        profileBody.hidden = true;
+        profileStatus.hidden = false;
+        profileStatus.replaceChildren(message("Loading\u2026"));
+        try {
+            fillProfile(await getJson(profileUrl));
+            profileStatus.hidden = true;
+            profileBody.hidden = false;
+        } catch (e) {
+            if (e.message === "signed out") return;
+            profileLoaded = false;
+            profileStatus.replaceChildren(failure("Could not load your profile.", loadProfile));
+        }
+    }
+
+    // Sends a request with the anti-forgery token. Returns { ok, body } with the JSON answer (or {}).
+    async function send(url, options) {
+        const headers = Object.assign({
+            "Accept": "application/json",
+            "X-Requested-With": "fetch",
+            "RequestVerificationToken": tokenInput ? tokenInput.value : ""
+        }, options.headers || {});
+
+        let response;
+        try {
+            response = await fetch(url, {
+                method: "POST",
+                headers: headers,
+                credentials: "same-origin",
+                body: options.body
+            });
+        } catch (e) {
+            return { ok: false, body: { error: "Could not reach the server." } };
+        }
+
+        if (response.status === 401) {
+            window.location.href = loginUrl;
+            return { ok: false, body: {}, signedOut: true };
+        }
+
+        let body = {};
+        try { body = await response.json(); } catch (e) { /* no JSON body */ }
+        if (!response.ok && !body.error) body.error = "Something went wrong. Please try again.";
+        return { ok: response.ok, body: body };
+    }
+
+    // Centre-crops the picture to a square and scales it down, so the upload is small and always square.
+    // (Also drops camera metadata such as the GPS position, because the canvas starts from the pixels only.)
+    function squarePicture(file) {
+        return new Promise(function (resolve, reject) {
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+
+            img.onload = function () {
+                URL.revokeObjectURL(objectUrl);
+                const side = Math.min(img.naturalWidth, img.naturalHeight);
+                if (!side) {
+                    reject(new Error("empty"));
+                    return;
+                }
+                const size = Math.min(PICTURE_SIDE, side);
+                const canvas = document.createElement("canvas");
+                canvas.width = size;
+                canvas.height = size;
+                canvas.getContext("2d").drawImage(
+                    img,
+                    (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+                    0, 0, size, size);
+
+                // Photos stay JPEG; anything that may have transparency stays PNG.
+                const jpeg = file.type === "image/jpeg";
+                canvas.toBlob(function (blob) {
+                    if (blob) {
+                        resolve({ blob: blob, name: jpeg ? "avatar.jpg" : "avatar.png" });
+                    } else {
+                        reject(new Error("encode"));
+                    }
+                }, jpeg ? "image/jpeg" : "image/png", 0.92);
+            };
+            img.onerror = function () {
+                URL.revokeObjectURL(objectUrl);
+                reject(new Error("decode"));
+            };
+            img.src = objectUrl;
+        });
+    }
+
+    async function uploadPicture(file) {
+        if (PICTURE_TYPES.indexOf(file.type) < 0) {
+            notify("Use a PNG, JPG or WEBP picture.");
+            return;
+        }
+        if (file.size > MAX_PICTURE_BYTES) {
+            notify("Pictures are limited to 3 MB.");
+            return;
+        }
+
+        pictureChoose.disabled = true;
+        pictureRemove.disabled = true;
+        try {
+            let cropped;
+            try {
+                cropped = await squarePicture(file);
+            } catch (e) {
+                notify("That file could not be read as a picture.");
+                return;
+            }
+
+            const form = new FormData();
+            form.append("file", cropped.blob, cropped.name);
+
+            const result = await send(avatarUploadUrl, { body: form });
+            if (result.signedOut) return;
+            if (!result.ok) {
+                notify(result.body.error);
+                return;
+            }
+            showPicture(result.body.pictureUrl);
+            notify("Profile picture updated.", true);
+        } finally {
+            pictureChoose.disabled = false;
+            pictureRemove.disabled = false;
+        }
+    }
+
+    async function removePicture() {
+        pictureChoose.disabled = true;
+        pictureRemove.disabled = true;
+        try {
+            const result = await send(avatarRemoveUrl, {});
+            if (result.signedOut) return;
+            if (!result.ok) {
+                notify(result.body.error);
+                return;
+            }
+            showPicture(null);
+            notify("Profile picture removed.", true);
+        } finally {
+            pictureChoose.disabled = false;
+            pictureRemove.disabled = false;
+        }
+    }
+
+    async function saveProfile() {
+        clearErrors();
+        profileSave.disabled = true;
+        try {
+            const payload = {};
+            TEXT_FIELDS.forEach(function (key) { payload[key] = fields[key].value; });
+
+            const result = await send(profileSaveUrl, {
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            if (result.signedOut) return;
+
+            if (!result.ok) {
+                if (result.body.field) {
+                    showFieldError(result.body.field, result.body.error);
+                } else {
+                    notify(result.body.error);
+                }
+                return;
+            }
+
+            // Show what the server kept (trimmed text, a website with https:// added).
+            fillProfile(result.body);
+            notify("Profile saved.", true);
+        } finally {
+            profileSave.disabled = false;
+        }
+    }
+
+    pictureChoose.addEventListener("click", function () { pictureInput.click(); });
+    pictureRemove.addEventListener("click", removePicture);
+    pictureInput.addEventListener("change", function () {
+        const file = pictureInput.files && pictureInput.files[0];
+        pictureInput.value = ""; // so choosing the same file again still fires "change"
+        if (file) uploadPicture(file);
+    });
+    bioInput.addEventListener("input", updateBioCount);
+    profileForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        saveProfile();
+    });
+
+    // My picture in the top bar (the server puts its address in data-avatar-url).
+    setPicture(topbarAvatar, topbarAvatar.dataset.avatarUrl);
+
     // ---------- switching views ----------
 
     function currentView() {
@@ -420,6 +718,7 @@
         if (view === "home" && !feedLoaded) loadFeed();
         if (view === "friends" && !peopleLoaded) loadPeople(friendSearchInput.value.trim());
         if (view === "friends" || view === "notifications") loadRelations();
+        if (view === "settings" && !profileLoaded) loadProfile();
     }
 
     window.addEventListener("hashchange", function () {

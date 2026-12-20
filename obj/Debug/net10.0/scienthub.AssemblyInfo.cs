@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("scienthub")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d9f577bc7be100277466b04f1834d2392ca7fb70")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7b39399861b29bd0ba2d82ca9e549c260ddef907")]
 [assembly: System.Reflection.AssemblyProductAttribute("scienthub")]
 [assembly: System.Reflection.AssemblyTitleAttribute("scienthub")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

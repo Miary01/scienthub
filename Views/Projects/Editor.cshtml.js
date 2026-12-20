@@ -8,7 +8,8 @@
     const urls = {
         login: cfg.loginUrl, editor: cfg.editorUrl, mine: cfg.mineUrl, source: cfg.sourceUrl,
         files: cfg.filesUrl, asset: cfg.assetUrl, save: cfg.saveUrl, compile: cfg.compileUrl,
-        upload: cfg.uploadUrl, cover: cfg.coverUrl, remove: cfg.deleteUrl, publish: cfg.publishUrl
+        upload: cfg.uploadUrl, cover: cfg.coverUrl, remove: cfg.deleteUrl, publish: cfg.publishUrl,
+        newFolder: cfg.newfolderUrl, removeFolder: cfg.deletefolderUrl
     };
 
     const $ = function (id) { return document.getElementById(id); };
@@ -29,7 +30,8 @@
     const logEl = $("log");
     const folderPath = $("folder-path");
     const fileList = $("file-list");
-    const uploadLabel = $("upload-label");
+    const folderActions = $("folder-actions");
+    const newFolderBtn = $("new-folder-btn");
     const fileInput = $("file-input");
     const coverInput = $("cover-input");
     const coverPreview = $("cover-preview");
@@ -41,6 +43,7 @@
         published: cfg.published === "true",
         picture: cfg.picture || "",
         folder: cfg.folder || "",
+        dir: "",            // the sub-folder shown in the online folder panel, "" = the project folder
         dirty: false
     };
 
@@ -271,26 +274,108 @@
         return dot < 0 ? "" : name.slice(dot + 1).toLowerCase();
     }
 
-    function renderFiles(files) {
+    // "figures" + "a.png" -> "figures/a.png"; in the project folder the name stays as it is.
+    function joinPath(dir, name) {
+        return dir ? dir + "/" + name : name;
+    }
+
+    // Opens a sub-folder in the panel. "" is the project folder.
+    function openDir(dir) {
+        state.dir = dir;
+        loadFiles();
+    }
+
+    // username / project folder / sub-folder / ... - every part is a button that jumps back to that level.
+    function renderCrumbs() {
+        folderPath.replaceChildren();
+
+        const parts = state.dir ? state.dir.split("/") : [];
+        const levels = [{ label: (cfg.username || "") + "/" + state.folder, dir: "" }];
+        parts.forEach(function (part, index) {
+            levels.push({ label: part, dir: parts.slice(0, index + 1).join("/") });
+        });
+
+        levels.forEach(function (level, index) {
+            if (index > 0) folderPath.append(el("span", "ed-crumb-sep", "/"));
+
+            const last = index === levels.length - 1;
+            const crumb = el("button", "ed-crumb", level.label);
+            crumb.type = "button";
+            if (last) {
+                crumb.disabled = true;
+                crumb.setAttribute("aria-current", "location");
+            } else {
+                crumb.addEventListener("click", function () { openDir(level.dir); });
+            }
+            folderPath.append(crumb);
+        });
+    }
+
+    function fileIcon(label, folder) {
+        return el("span", folder ? "ed-file-icon is-folder" : "ed-file-icon", label);
+    }
+
+    function removeButton(title, handler) {
+        const remove = el("button", "ed-file-remove", "\u00D7");
+        remove.type = "button";
+        remove.title = title;
+        remove.setAttribute("aria-label", title);
+        remove.addEventListener("click", handler);
+        return remove;
+    }
+
+    function renderFiles(listing) {
+        const entries = (listing && listing.entries) || [];
         fileList.replaceChildren();
-        if (!files.length) {
-            fileList.append(el("li", "sh-empty", "The folder is empty."));
+        renderCrumbs();
+
+        // ".." goes one level up, like in any file manager.
+        if (state.dir) {
+            const up = el("li", "ed-file");
+            up.append(fileIcon("..", true));
+            const upLink = el("button", "ed-file-name ed-file-open", "up one folder");
+            upLink.type = "button";
+            upLink.addEventListener("click", function () {
+                openDir(state.dir.split("/").slice(0, -1).join("/"));
+            });
+            up.append(upLink);
+            fileList.append(up);
+        }
+
+        if (!entries.length) {
+            fileList.append(el("li", "sh-empty", state.dir ? "This folder is empty." : "The folder is empty."));
             return;
         }
 
-        files.forEach(function (file) {
-            const ext = extensionOf(file.name);
+        entries.forEach(function (entry) {
+            const path = joinPath(state.dir, entry.name);
             const row = el("li", "ed-file");
-            row.append(el("span", "ed-file-icon", ext ? ext.slice(0, 4) : "file"));
 
-            const link = el("a", "ed-file-name", file.name);
-            link.href = state.id ? assetUrl(file.name) : "#";
-            if (file.name.toLowerCase() === "main.tex") {
+            if (entry.isDirectory) {
+                row.append(fileIcon("dir", true));
+
+                const open = el("button", "ed-file-name ed-file-open", entry.name + "/");
+                open.type = "button";
+                open.addEventListener("click", function () { openDir(path); });
+                row.append(open);
+
+                row.append(el("span", "ed-file-size", "folder"));
+                row.append(removeButton("Delete folder " + path, function () { removeFolder(path); }));
+                fileList.append(row);
+                return;
+            }
+
+            const ext = extensionOf(entry.name);
+            row.append(fileIcon(ext ? ext.slice(0, 4) : "file", false));
+
+            const link = el("a", "ed-file-name", entry.name);
+            link.href = state.id ? assetUrl(path) : "#";
+            if (path.toLowerCase() === "main.tex") {
                 link.removeAttribute("href"); // the editor already shows it
             } else if (ext === "pdf") {
                 link.addEventListener("click", function (event) {
                     event.preventDefault();
-                    showPdf(file.name);
+                    showPdf(path);
                 });
             } else {
                 link.target = "_blank";
@@ -298,20 +383,16 @@
             }
             row.append(link);
 
-            row.append(el("span", "ed-file-size", formatSize(file.size)));
+            row.append(el("span", "ed-file-size", formatSize(entry.size)));
 
-            if (file.name.toLowerCase() !== "main.tex") {
-                const remove = el("button", "ed-file-remove", "\u00D7");
-                remove.type = "button";
-                remove.title = "Delete " + file.name;
-                remove.setAttribute("aria-label", "Delete " + file.name);
-                remove.addEventListener("click", function () { removeFile(file.name); });
-                row.append(remove);
+            if (path.toLowerCase() !== "main.tex") {
+                row.append(removeButton("Delete " + path, function () { removeFile(path); }));
             }
             fileList.append(row);
         });
 
-        if (!pdfShown && files.some(function (f) { return f.name.toLowerCase() === "main.pdf"; })) {
+        if (!pdfShown && !state.dir &&
+            entries.some(function (e) { return !e.isDirectory && e.name.toLowerCase() === "main.pdf"; })) {
             pdfShown = true;
             showPdf("main.pdf");
         }
@@ -320,17 +401,18 @@
     async function loadFiles() {
         if (state.id === null) return;
         try {
-            renderFiles(await api(urls.files + "/" + state.id));
+            renderFiles(await api(urls.files + "/" + state.id + "?path=" + encodeURIComponent(state.dir)));
         } catch (e) {
+            renderCrumbs();
             fileList.replaceChildren(el("li", "sh-empty", e.message));
         }
     }
 
-    async function removeFile(name) {
-        if (!window.confirm("Delete " + name + " from the online folder?")) return;
+    async function removeFile(path) {
+        if (!window.confirm("Delete " + path + " from the online folder?")) return;
         try {
-            await api(urls.remove + "/" + state.id + "?name=" + encodeURIComponent(name), { method: "POST" });
-            if (name === state.picture) {
+            await api(urls.remove + "/" + state.id + "?name=" + encodeURIComponent(path), { method: "POST" });
+            if (path === state.picture) {
                 state.picture = "";
                 coverPreview.hidden = true;
             }
@@ -340,6 +422,30 @@
         }
     }
 
+    async function removeFolder(path) {
+        if (!window.confirm("Delete the folder " + path + "? Only an empty folder can be deleted.")) return;
+        try {
+            await api(urls.removeFolder + "/" + state.id + "?path=" + encodeURIComponent(path), { method: "POST" });
+            loadFiles();
+        } catch (e) {
+            fail(e);
+        }
+    }
+
+    newFolderBtn.addEventListener("click", async function () {
+        const name = (window.prompt("Name of the new folder (letters, digits, . _ - only):") || "").trim();
+        if (!name) return;
+
+        try {
+            await save();
+            await api(urls.newFolder + "/" + state.id + "?path=" + encodeURIComponent(joinPath(state.dir, name)), { method: "POST" });
+            await loadFiles();
+            notify("Folder " + name + " created.", true);
+        } catch (e) {
+            fail(e);
+        }
+    });
+
     fileInput.addEventListener("change", async function () {
         const file = fileInput.files[0];
         fileInput.value = "";
@@ -348,6 +454,7 @@
         try {
             await save();
             const form = new FormData();
+            form.append("dir", state.dir);
             form.append("file", file);
             const result = await api(urls.upload + "/" + state.id, { method: "POST", body: form });
 
@@ -449,8 +556,8 @@
     // ---------- start ----------
 
     function projectReady() {
-        uploadLabel.hidden = false;
-        folderPath.textContent = (cfg.username || "") + "/" + state.folder;
+        folderActions.hidden = false;
+        renderCrumbs();
         showCover();
         renderPublished();
         loadFiles();

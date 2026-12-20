@@ -1,10 +1,11 @@
 ﻿@{
-    // One page for the whole signed-in app: home, friends and notifications are views inside it,
-    // switched by Index.cshtml.js (#home, #friends, #notifications). No separate pages to load.
+    // One page for the whole signed-in app: home, friends, notifications and settings are views inside it,
+    // switched by Index.cshtml.js (#home, #friends, #notifications, #settings). No separate pages to load.
     ViewData["Title"] = "Home";
     Layout = null;
     var name = User.Identity?.Name ?? string.Empty;
     var initial = name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
+    var avatarUrl = ViewData["AvatarUrl"] as string ?? string.Empty;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -19,11 +20,15 @@
       data-people-url="@Url.Action("People", "Home")"
       data-login-url="@Url.Action("Index", "Login")"
       data-relations-url="@Url.Action("Relations", "Friends")"
-      data-act-url="@Url.Action("Act", "Friends")">
+      data-act-url="@Url.Action("Act", "Friends")"
+      data-profile-url="@Url.Action("Details", "Profile")"
+      data-profile-save-url="@Url.Action("Save", "Profile")"
+      data-avatar-upload-url="@Url.Action("UploadAvatar", "Profile")"
+      data-avatar-remove-url="@Url.Action("RemoveAvatar", "Profile")">
 
     <header class="sh-topbar">
         <a class="sh-profile" href="#home" data-nav="home">
-            <span class="sh-avatar" aria-hidden="true">@initial</span>
+            <span class="sh-avatar" id="topbar-avatar" data-avatar-url="@avatarUrl" aria-hidden="true">@initial</span>
             <span class="sh-profile-name">@name</span>
         </a>
 
@@ -31,7 +36,7 @@
             <a class="sh-nav-item" href="#home" data-nav="home">browse</a>
             <a class="sh-nav-item" href="#friends" data-nav="friends">friends</a>
             <a class="sh-nav-item" href="#notifications" data-nav="notifications">notification<span class="sh-badge" id="notification-badge" hidden></span></a>
-            <span class="sh-nav-item is-disabled" aria-disabled="true">settings</span>
+            <a class="sh-nav-item" href="#settings" data-nav="settings">settings</a>
         </nav>
 
         <form class="sh-logout" asp-controller="Login" asp-action="Logout" method="post">
@@ -100,6 +105,67 @@
                 <section class="sh-panel" aria-labelledby="notifications-title">
                     <h2 class="sh-panel-title" id="notifications-title">Notifications</h2>
                     <div id="notifications-body"><p class="sh-empty">Loading&hellip;</p></div>
+                </section>
+            </div>
+        </section>
+
+        <!-- settings -->
+        <section id="view-settings" aria-label="Settings" hidden>
+            <div class="sh-stack">
+                <section class="sh-panel" aria-labelledby="profile-title">
+                    <h2 class="sh-panel-title" id="profile-title">Profile</h2>
+
+                    <div id="profile-status"><p class="sh-empty">Loading&hellip;</p></div>
+
+                    <div class="sh-profile-grid" id="profile-body" hidden>
+                        <div class="sh-picture">
+                            <span class="sh-avatar sh-avatar-xl" id="settings-avatar" aria-hidden="true">@initial</span>
+                            <p class="sh-picture-name">@name</p>
+                            <p class="sh-hint">PNG, JPG or WEBP, up to 3&nbsp;MB. It is cropped to a square.</p>
+                            <div class="sh-actions sh-actions-center">
+                                <button type="button" class="sh-btn" id="picture-choose">choose picture</button>
+                                <button type="button" class="sh-btn sh-btn-danger" id="picture-remove" hidden>remove</button>
+                            </div>
+                            <input type="file" id="picture-input" accept="image/png,image/jpeg,image/webp" hidden />
+                        </div>
+
+                        <form class="sh-form" id="profile-form" novalidate>
+                            <div class="sh-field">
+                                <label for="profile-fullname">Full name</label>
+                                <input id="profile-fullname" name="fullName" type="text" maxlength="100" autocomplete="name" />
+                                <p class="sh-field-error" id="error-fullName" hidden></p>
+                            </div>
+
+                            <div class="sh-field">
+                                <label for="profile-institution">Institution</label>
+                                <input id="profile-institution" name="institution" type="text" maxlength="150" autocomplete="organization" />
+                                <p class="sh-field-error" id="error-institution" hidden></p>
+                            </div>
+
+                            <div class="sh-field">
+                                <label for="profile-field">Research field</label>
+                                <input id="profile-field" name="researchField" type="text" maxlength="100" />
+                                <p class="sh-field-error" id="error-researchField" hidden></p>
+                            </div>
+
+                            <div class="sh-field">
+                                <label for="profile-website">Website</label>
+                                <input id="profile-website" name="website" type="text" inputmode="url" maxlength="255" autocomplete="url" placeholder="https://" />
+                                <p class="sh-field-error" id="error-website" hidden></p>
+                            </div>
+
+                            <div class="sh-field">
+                                <label for="profile-bio">About you</label>
+                                <textarea id="profile-bio" name="bio" rows="5" maxlength="500"></textarea>
+                                <p class="sh-hint sh-count" id="bio-count" aria-live="off">0 / 500</p>
+                                <p class="sh-field-error" id="error-bio" hidden></p>
+                            </div>
+
+                            <div class="sh-actions">
+                                <button type="submit" class="sh-btn" id="profile-save">save changes</button>
+                            </div>
+                        </form>
+                    </div>
                 </section>
             </div>
         </section>

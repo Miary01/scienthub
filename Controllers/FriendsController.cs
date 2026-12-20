@@ -56,7 +56,12 @@ public class FriendsController : Controller
             using var cts = GraphTokenSource(cancellationToken);
             var relations = await _friends.GetRelationsAsync(me, cts.Token);
 
-            return Json(relations.Select(p => new RelationItem(p.Id, p.Username, p.Relation.ToWire())));
+            var avatars = await AvatarsAsync(relations.Select(p => p.Id).ToList(), cancellationToken);
+
+            return Json(relations.Select(p => new RelationItem(p.Id, p.Username, p.Relation.ToWire())
+            {
+                AvatarUrl = avatars.GetValueOrDefault(p.Id)
+            }));
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -134,6 +139,31 @@ public class FriendsController : Controller
         }
     }
 
+    /// <summary>
+    /// Profile picture addresses of these accounts (from MySQL). A picture is only decoration, so when this
+    /// lookup fails the lists still load and simply show the initial letters.
+    /// </summary>
+    private async Task<Dictionary<int, string?>> AvatarsAsync(List<int> ids, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var rows = await _db.Users
+                .AsNoTracking()
+                .Where(u => ids.Contains(u.IdUser) && u.PictureUser != null)
+                .Select(u => new { u.IdUser, u.PictureUser, u.PictureUpdatedAtUser })
+                .ToListAsync(cancellationToken);
+
+            return rows.ToDictionary(
+                u => u.IdUser,
+                u => ProfileController.AvatarUrl(Url, u.IdUser, u.PictureUser, u.PictureUpdatedAtUser));
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "Could not read profile pictures for the friend lists.");
+            return new Dictionary<int, string?>();
+        }
+    }
+
     private int CurrentUserId() =>
         int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
 
@@ -149,4 +179,8 @@ public class FriendsController : Controller
 public sealed record FriendActionRequest(string? Action, int UserId);
 
 /// <summary>One account I am linked to, with the relation as the page names it.</summary>
-public sealed record RelationItem(int Id, string Username, string Relation);
+public sealed record RelationItem(int Id, string Username, string Relation)
+{
+    /// <summary>The account's profile picture, when it has one.</summary>
+    public string? AvatarUrl { get; init; }
+}

@@ -6,7 +6,11 @@ using SMBLibrary.Client;
 
 namespace scienthub.Services;
 
-public sealed record StoredFile(string Name, long Size, DateTime LastWriteUtc);
+/// <summary>One entry of a folder listing: just the name, no path. Folders have Size 0.</summary>
+public sealed record StoredFile(string Name, long Size, DateTime LastWriteUtc, bool IsDirectory = false);
+
+/// <summary>A file somewhere below the project folder, with its path relative to it ("figures/plot.png").</summary>
+public sealed record StoredPath(string Path, long Size, DateTime LastWriteUtc);
 
 /// <summary>Anything that went wrong talking to the file server. The message is safe to show to the user.</summary>
 public sealed class StorageException : Exception
@@ -15,7 +19,9 @@ public sealed class StorageException : Exception
 }
 
 /// <summary>
-/// Layout on the file server:  \\host\share\{username}\{project folder}\main.tex, main.pdf, cover.png, ...
+/// Layout on the file server:  \\host\share\{username}\{project folder}\main.tex, main.pdf, cover.png, figures\plot.png, ...
+/// Wherever a "path" or "name" is a file inside the project folder it is relative to it, with '/' as separator
+/// ("figures/plot.png"), and must pass <see cref="SmbPaths.TryParseFile"/> / <see cref="SmbPaths.ParseDirectory"/>.
 /// </summary>
 public interface IProjectStorage
 {
@@ -27,15 +33,35 @@ public interface IProjectStorage
     /// <summary>Creates {username}\{folder}\ (and the user folder) if missing.</summary>
     Task EnsureProjectFolderAsync(string username, string folder, CancellationToken cancellationToken = default);
 
+    /// <summary>The files directly in the project folder (no sub-folders).</summary>
     Task<IReadOnlyList<StoredFile>> ListAsync(string username, string folder, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The sub-folders and files directly inside <paramref name="directory"/> ("" = the project folder,
+    /// "figures/plots" = a sub-folder). A folder that does not exist is simply empty.
+    /// </summary>
+    Task<IReadOnlyList<StoredFile>> ListDirectoryAsync(string username, string folder, string directory, CancellationToken cancellationToken = default);
+
+    /// <summary>Every file below the project folder, at any depth. Entries with names that are not safe are left out.</summary>
+    Task<IReadOnlyList<StoredPath>> ListTreeAsync(string username, string folder, CancellationToken cancellationToken = default);
 
     /// <summary>The file's bytes, or null when it does not exist.</summary>
     Task<byte[]?> ReadAsync(string username, string folder, string name, CancellationToken cancellationToken = default);
 
+    /// <summary>Reads several files over one connection. Files that do not exist are left out of the result.</summary>
+    Task<IReadOnlyDictionary<string, byte[]>> ReadManyAsync(string username, string folder, IReadOnlyCollection<string> paths, CancellationToken cancellationToken = default);
+
+    /// <summary>Writes the file, creating the sub-folders in its path when needed.</summary>
     Task WriteAsync(string username, string folder, string name, byte[] data, CancellationToken cancellationToken = default);
+
+    /// <summary>Creates a sub-folder (and the ones above it) if missing. Safe to call again.</summary>
+    Task EnsureDirectoryAsync(string username, string folder, string directory, CancellationToken cancellationToken = default);
 
     /// <summary>True when a file was deleted, false when there was none.</summary>
     Task<bool> DeleteAsync(string username, string folder, string name, CancellationToken cancellationToken = default);
+
+    /// <summary>True when an empty sub-folder was deleted, false when there was none. A folder with files in it is refused.</summary>
+    Task<bool> DeleteDirectoryAsync(string username, string folder, string directory, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Rules for names that end up in a path on the Windows server.</summary>
@@ -76,6 +102,41 @@ public static class SmbPaths
         if (string.IsNullOrEmpty(name) || !FileName.IsMatch(name)) return false;
         if (name.EndsWith('.') || name.EndsWith(' ')) return false;
         return !Reserved.Contains(name.Split('.')[0].Trim());
+    }
+
+    /// <summary>How many folders deep a project may go ("a/b/c/d").</summary>
+    public const int MaxDepth = 4;
+
+    /// <summary>
+    /// "figures/plots" -> ["figures", "plots"]; null or "" -> [] (the project folder itself).
+    /// Returns null when a part is not a safe folder name, when there is an empty part ("a//b", "/a", "a/")
+    /// or when the path is deeper than <see cref="MaxDepth"/>. Only '/' separates parts, so "..", "C:" and "a\b" all fail.
+    /// </summary>
+    public static string[]? ParseDirectory(string? path)
+    {
+        if (string.IsNullOrEmpty(path)) return Array.Empty<string>();
+
+        var parts = path.Split('/');
+        return parts.Length <= MaxDepth && parts.All(IsSafeFolderName) ? parts : null;
+    }
+
+    /// <summary>"figures/a.png" -> directories ["figures"], name "a.png". False when any part is not safe.</summary>
+    public static bool TryParseFile(string? path, out string[] directories, out string name)
+    {
+        directories = Array.Empty<string>();
+        name = string.Empty;
+        if (string.IsNullOrEmpty(path)) return false;
+
+        var cut = path.LastIndexOf('/');
+        if (cut == 0) return false; // "/a.png"
+
+        var dirs = ParseDirectory(cut < 0 ? null : path[..cut]);
+        var file = cut < 0 ? path : path[(cut + 1)..];
+        if (dirs is null || !IsSafeFileName(file)) return false;
+
+        directories = dirs;
+        name = file;
+        return true;
     }
 
     /// <summary>Turns a browser file name ("my figure (1).png") into one that passes <see cref="IsSafeFileName"/>, or null.</summary>
@@ -144,36 +205,88 @@ public sealed class SmbProjectStorage : IProjectStorage
         return Run(s => s.List(Join(username, folder)), cancellationToken);
     }
 
+    public Task<IReadOnlyList<StoredFile>> ListDirectoryAsync(string username, string folder, string directory, CancellationToken cancellationToken = default)
+    {
+        var path = DirectoryPath(username, folder, directory);
+        return Run(s => s.ListEntries(path), cancellationToken);
+    }
+
+    public Task<IReadOnlyList<StoredPath>> ListTreeAsync(string username, string folder, CancellationToken cancellationToken = default)
+    {
+        var path = DirectoryPath(username, folder, string.Empty);
+        return Run(s => s.ListTree(path), cancellationToken);
+    }
+
     public Task<byte[]?> ReadAsync(string username, string folder, string name, CancellationToken cancellationToken = default)
     {
-        RequireFolder(username);
-        RequireFolder(folder);
-        RequireFile(name);
-        return Run(s => s.Read(Join(username, folder, name)), cancellationToken);
+        var (path, _) = FilePath(username, folder, name);
+        return Run(s => s.Read(path), cancellationToken);
+    }
+
+    public Task<IReadOnlyDictionary<string, byte[]>> ReadManyAsync(string username, string folder, IReadOnlyCollection<string> paths, CancellationToken cancellationToken = default)
+    {
+        var wanted = paths.Select(p => (Name: p, Path: FilePath(username, folder, p).Path)).ToList();
+        return Run<IReadOnlyDictionary<string, byte[]>>(s =>
+        {
+            var result = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            long total = 0;
+            foreach (var (name, path) in wanted)
+            {
+                var data = s.Read(path);
+                if (data is null) continue;
+
+                total += data.LongLength;
+                if (total > MaxReadManyBytes) throw new StorageException("The project is too big to read at once.");
+                result[name] = data;
+            }
+            return result;
+        }, cancellationToken);
     }
 
     public Task WriteAsync(string username, string folder, string name, byte[] data, CancellationToken cancellationToken = default)
     {
-        RequireFolder(username);
-        RequireFolder(folder);
-        RequireFile(name);
+        var (path, directories) = FilePath(username, folder, name);
         if (data.LongLength > MaxFileBytes) throw new StorageException("That file is too large.");
         return Run(s =>
         {
-            s.Write(Join(username, folder, name), data);
+            if (directories.Length > 0) s.EnsureDirectories(new[] { username, folder }.Concat(directories));
+            s.Write(path, data);
+            return true;
+        }, cancellationToken);
+    }
+
+    public Task EnsureDirectoryAsync(string username, string folder, string directory, CancellationToken cancellationToken = default)
+    {
+        RequireFolder(username);
+        RequireFolder(folder);
+        var directories = RequireDirectory(directory);
+        return Run(s =>
+        {
+            s.EnsureDirectories(new[] { username, folder }.Concat(directories));
             return true;
         }, cancellationToken);
     }
 
     public Task<bool> DeleteAsync(string username, string folder, string name, CancellationToken cancellationToken = default)
     {
-        RequireFolder(username);
-        RequireFolder(folder);
-        RequireFile(name);
-        return Run(s => s.Delete(Join(username, folder, name)), cancellationToken);
+        var (path, _) = FilePath(username, folder, name);
+        return Run(s => s.Delete(path), cancellationToken);
+    }
+
+    public Task<bool> DeleteDirectoryAsync(string username, string folder, string directory, CancellationToken cancellationToken = default)
+    {
+        if (RequireDirectory(directory).Length == 0)
+        {
+            throw new ArgumentException("The project folder itself cannot be deleted here.", nameof(directory));
+        }
+
+        var path = DirectoryPath(username, folder, directory);
+        return Run(s => s.DeleteDirectory(path), cancellationToken);
     }
 
     // ---------- plumbing ----------
+
+    private const long MaxReadManyBytes = 64L * 1024 * 1024;
 
     private static string Join(params string[] parts) => string.Join('\\', parts);
 
@@ -182,9 +295,28 @@ public sealed class SmbProjectStorage : IProjectStorage
         if (!SmbPaths.IsSafeFolderName(name)) throw new ArgumentException("Unsafe folder name.", nameof(name));
     }
 
-    private static void RequireFile(string name)
+    private static string[] RequireDirectory(string directory) =>
+        SmbPaths.ParseDirectory(directory) ?? throw new ArgumentException("Unsafe folder name.", nameof(directory));
+
+    /// <summary>{username}\{folder}\{directory...} for a "figures/plots" style directory ("" = the project folder).</summary>
+    private static string DirectoryPath(string username, string folder, string directory)
     {
-        if (!SmbPaths.IsSafeFileName(name)) throw new ArgumentException("Unsafe file name.", nameof(name));
+        RequireFolder(username);
+        RequireFolder(folder);
+        return string.Join('\\', new[] { username, folder }.Concat(RequireDirectory(directory)));
+    }
+
+    /// <summary>{username}\{folder}\{directories...}\{file} for a "figures/a.png" style path, plus its directory parts.</summary>
+    private static (string Path, string[] Directories) FilePath(string username, string folder, string name)
+    {
+        RequireFolder(username);
+        RequireFolder(folder);
+        if (!SmbPaths.TryParseFile(name, out var directories, out var file))
+        {
+            throw new ArgumentException("Unsafe file name.", nameof(name));
+        }
+
+        return (string.Join('\\', new[] { username, folder }.Concat(directories).Append(file)), directories);
     }
 
     private async Task<T> Run<T>(Func<SmbSession, T> work, CancellationToken cancellationToken)
@@ -301,28 +433,132 @@ public sealed class SmbProjectStorage : IProjectStorage
             _store.CloseFile(handle);
         }
 
-        public IReadOnlyList<StoredFile> List(string path)
+        /// <summary>Everything in a folder except "." and "..". A folder that does not exist is empty.</summary>
+        private List<FileDirectoryInformation> Query(string path)
         {
             var status = _store.CreateFile(out var handle, out _, path,
                 AccessMask.GENERIC_READ, SMBLibrary.FileAttributes.Directory,
                 ShareAccess.Read | ShareAccess.Write, CreateDisposition.FILE_OPEN,
                 CreateOptions.FILE_DIRECTORY_FILE, null);
-            if (IsNotFound(status)) return Array.Empty<StoredFile>();
+            if (IsNotFound(status)) return new List<FileDirectoryInformation>();
             Expect(status, "open the folder");
 
             try
             {
                 status = _store.QueryDirectory(out List<QueryDirectoryFileInformation> entries, handle, "*",
                     FileInformationClass.FileDirectoryInformation);
-                if (status == NTStatus.STATUS_NO_MORE_FILES) return Array.Empty<StoredFile>();
-                Expect(status, "list the folder");
 
-                return entries
+                // SMBLibrary asks for pages until the server says there are no more, then returns the status of that
+                // last request. So STATUS_NO_MORE_FILES is the normal end of every listing, and `entries` already holds
+                // everything (an empty folder just gives an empty list). Treating it as "nothing here" made every
+                // folder look empty, which is why Compile never found main.tex.
+                if (status != NTStatus.STATUS_SUCCESS && status != NTStatus.STATUS_NO_MORE_FILES)
+                {
+                    Expect(status, "list the folder");
+                }
+
+                return (entries ?? new List<QueryDirectoryFileInformation>())
                     .OfType<FileDirectoryInformation>()
-                    .Where(e => (e.FileAttributes & SMBLibrary.FileAttributes.Directory) == 0)
-                    .Select(e => new StoredFile(e.FileName, e.EndOfFile, e.LastWriteTime.ToUniversalTime()))
-                    .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                    .Where(e => e.FileName != "." && e.FileName != "..")
                     .ToList();
+            }
+            finally
+            {
+                _store.CloseFile(handle);
+            }
+        }
+
+        private static bool IsDirectory(FileDirectoryInformation e) =>
+            (e.FileAttributes & SMBLibrary.FileAttributes.Directory) != 0;
+
+        /// <summary>The files directly in a folder.</summary>
+        public IReadOnlyList<StoredFile> List(string path) =>
+            Query(path)
+                .Where(e => !IsDirectory(e))
+                .Select(e => new StoredFile(e.FileName, e.EndOfFile, e.LastWriteTime.ToUniversalTime()))
+                .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+        /// <summary>Sub-folders first, then files, each sorted by name. Names the app could not open again are left out.</summary>
+        public IReadOnlyList<StoredFile> ListEntries(string path) =>
+            Query(path)
+                .Where(e => IsDirectory(e) ? SmbPaths.IsSafeFolderName(e.FileName) : SmbPaths.IsSafeFileName(e.FileName))
+                .Select(e => IsDirectory(e)
+                    ? new StoredFile(e.FileName, 0, e.LastWriteTime.ToUniversalTime(), true)
+                    : new StoredFile(e.FileName, e.EndOfFile, e.LastWriteTime.ToUniversalTime()))
+                .OrderByDescending(f => f.IsDirectory)
+                .ThenBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+        private const int MaxTreeEntries = 2000;
+
+        /// <summary>Every file below a folder (at most <see cref="SmbPaths.MaxDepth"/> levels down), as "a/b/file.ext" paths.</summary>
+        public IReadOnlyList<StoredPath> ListTree(string root)
+        {
+            var result = new List<StoredPath>();
+            var seen = 0;
+
+            void Walk(string path, string prefix, int depth)
+            {
+                foreach (var e in Query(path))
+                {
+                    if (++seen > MaxTreeEntries) throw new StorageException("This project has too many files and folders.");
+
+                    if (IsDirectory(e))
+                    {
+                        if (depth < SmbPaths.MaxDepth && SmbPaths.IsSafeFolderName(e.FileName))
+                        {
+                            Walk(path + "\\" + e.FileName, prefix + e.FileName + "/", depth + 1);
+                        }
+                    }
+                    else if (SmbPaths.IsSafeFileName(e.FileName))
+                    {
+                        result.Add(new StoredPath(prefix + e.FileName, e.EndOfFile, e.LastWriteTime.ToUniversalTime()));
+                    }
+                }
+            }
+
+            Walk(root, string.Empty, 0);
+            return result.OrderBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>Creates every level of a path such as { "bob", "paper-1a2b3c", "figures", "plots" }.</summary>
+        public void EnsureDirectories(IEnumerable<string> segments)
+        {
+            var path = string.Empty;
+            foreach (var segment in segments)
+            {
+                path = path.Length == 0 ? segment : path + "\\" + segment;
+                EnsureDirectory(path);
+            }
+        }
+
+        /// <summary>Deletes an empty folder. A folder with anything in it is refused, never emptied.</summary>
+        public bool DeleteDirectory(string path)
+        {
+            // Look first, before the delete handle exists: an open handle with DELETE access would make the
+            // listing's own open fail with a sharing violation.
+            if (Query(path).Count > 0)
+            {
+                throw new StorageException("The folder is not empty. Delete the files inside it first.");
+            }
+
+            var status = _store.CreateFile(out var handle, out _, path,
+                AccessMask.DELETE, SMBLibrary.FileAttributes.Directory,
+                ShareAccess.Read | ShareAccess.Write | ShareAccess.Delete, CreateDisposition.FILE_OPEN,
+                CreateOptions.FILE_DIRECTORY_FILE, null);
+            if (IsNotFound(status)) return false;
+            Expect(status, "open the folder for deletion");
+
+            try
+            {
+                status = _store.SetFileInformation(handle, new FileDispositionInformation { DeletePending = true });
+                if (status == NTStatus.STATUS_DIRECTORY_NOT_EMPTY)
+                {
+                    throw new StorageException("The folder is not empty. Delete the files inside it first.");
+                }
+                Expect(status, "delete the folder");
+                return true;
             }
             finally
             {

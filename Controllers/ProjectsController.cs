@@ -20,6 +20,7 @@ public class ProjectsController : Controller
     private const string MainTex = "main.tex";
     private const string MainPdf = "main.pdf";
     private const int MaxFiles = 60;
+    private const int MaxEntriesPerFolder = 100;
     private const int MaxTexChars = 1_000_000;
     private const long MaxUploadBytes = 10L * 1024 * 1024;
     private const long MaxCoverBytes = 3L * 1024 * 1024;
@@ -148,19 +149,27 @@ public class ProjectsController : Controller
         return Content(data is null ? string.Empty : Encoding.UTF8.GetString(data), "text/plain; charset=utf-8");
     });
 
-    // GET /Projects/Files/5 -> JSON, the online folder
+    // GET /Projects/Files/5?path=figures/plots -> JSON, one level of the online folder: its sub-folders and files.
+    // No path = the project folder itself.
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public Task<IActionResult> Files(int id, CancellationToken cancellationToken) => Run(async () =>
+    public Task<IActionResult> Files(int id, string? path, CancellationToken cancellationToken) => Run(async () =>
     {
         var project = await OwnedAsync(id, cancellationToken);
         if (project is null) return Fail(404, "Project not found.");
 
-        var files = await _storage.ListAsync(project.OwnerName, project.Article.FolderNameArticle!, cancellationToken);
-        return Json(files.Select(f => new { name = f.Name, size = f.Size, modified = f.LastWriteUtc }));
+        path ??= string.Empty;
+        if (SmbPaths.ParseDirectory(path) is null) return Fail(400, "Invalid folder.");
+
+        var entries = await _storage.ListDirectoryAsync(project.OwnerName, project.Article.FolderNameArticle!, path, cancellationToken);
+        return Json(new
+        {
+            path,
+            entries = entries.Select(f => new { name = f.Name, size = f.Size, modified = f.LastWriteUtc, isDirectory = f.IsDirectory })
+        });
     });
 
-    // GET /Projects/Asset/5?name=main.pdf -> a file of the project.
+    // GET /Projects/Asset/5?name=main.pdf -> a file of the project ("figures/plot.png" for one in a sub-folder).
     // The owner can open anything in the folder. Everyone else can only get the PDF and the cover of a published project.
     [HttpGet]
     public Task<IActionResult> Asset(int id, string? name, CancellationToken cancellationToken) => Run(async () =>
@@ -172,7 +181,7 @@ public class ProjectsController : Controller
         }
 
         name ??= MainPdf;
-        if (!SmbPaths.IsSafeFileName(name)) return Fail(404, "Not found.");
+        if (!SmbPaths.TryParseFile(name, out _, out var fileName)) return Fail(404, "Not found.");
 
         if (project.OwnerId != Me)
         {
@@ -190,7 +199,7 @@ public class ProjectsController : Controller
 
         return InlineTypes.TryGetValue(Path.GetExtension(name), out var contentType)
             ? File(data, contentType)
-            : File(data, "application/octet-stream", name);
+            : File(data, "application/octet-stream", fileName);
     });
 
     // ---------- saving ----------
@@ -278,8 +287,9 @@ public class ProjectsController : Controller
         var user = project.OwnerName;
         var folder = project.Article.FolderNameArticle!;
 
-        var files = await _storage.ListAsync(user, folder, cancellationToken);
-        if (!files.Any(f => f.Name.Equals(MainTex, StringComparison.OrdinalIgnoreCase)))
+        // Every file of the project, sub-folders included: figures/plot.png and \input{sections/intro} need them.
+        var files = await _storage.ListTreeAsync(user, folder, cancellationToken);
+        if (!files.Any(f => f.Path.Equals(MainTex, StringComparison.OrdinalIgnoreCase)))
         {
             return Fail(400, "There is no main.tex in this project yet. Save it first.");
         }
@@ -288,16 +298,12 @@ public class ProjectsController : Controller
             return Fail(400, "The project folder is too big to compile. Remove some files.");
         }
 
-        var inputs = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
-        foreach (var file in files)
-        {
-            // The old PDF is the output, not an input.
-            if (file.Name.Equals(MainPdf, StringComparison.OrdinalIgnoreCase)) continue;
-            if (!SmbPaths.IsSafeFileName(file.Name)) continue;
-
-            var data = await _storage.ReadAsync(user, folder, file.Name, cancellationToken);
-            if (data is not null) inputs[file.Name] = data;
-        }
+        // The old PDF is the output, not an input.
+        var wanted = files
+            .Where(f => !f.Path.Equals(MainPdf, StringComparison.OrdinalIgnoreCase))
+            .Select(f => f.Path)
+            .ToList();
+        var inputs = await _storage.ReadManyAsync(user, folder, wanted, cancellationToken);
 
         var result = await _latex.CompileAsync(inputs, cancellationToken);
 
@@ -312,15 +318,18 @@ public class ProjectsController : Controller
         return Json(new { ok = result.Ok, log = result.Log });
     });
 
-    // POST /Projects/Upload/5  (multipart, field "file") -> into the online folder
+    // POST /Projects/Upload/5  (multipart, fields "file" and optionally "dir" = a sub-folder) -> into the online folder
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(MaxUploadBytes + 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes + 1024 * 1024)]
-    public Task<IActionResult> Upload(int id, IFormFile? file, CancellationToken cancellationToken) => Run(async () =>
+    public Task<IActionResult> Upload(int id, IFormFile? file, string? dir, CancellationToken cancellationToken) => Run(async () =>
     {
         var project = await OwnedAsync(id, cancellationToken);
         if (project is null) return Fail(404, "Project not found.");
+
+        dir ??= string.Empty;
+        if (SmbPaths.ParseDirectory(dir) is null) return Fail(400, "Invalid folder.");
 
         if (file is null || file.Length == 0) return Fail(400, "Choose a file first.");
         if (file.Length > MaxUploadBytes) return Fail(400, "Files are limited to 10 MB.");
@@ -338,12 +347,44 @@ public class ProjectsController : Controller
         var user = project.OwnerName;
         var folder = project.Article.FolderNameArticle!;
 
-        var existing = await _storage.ListAsync(user, folder, cancellationToken);
-        var isReplace = existing.Any(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-        if (!isReplace && existing.Count >= MaxFiles) return Fail(400, "This project folder is full (" + MaxFiles + " files).");
+        var target = dir.Length == 0 ? name : dir + "/" + name;
 
-        await _storage.WriteAsync(user, folder, name, bytes, cancellationToken);
-        return Json(new { name });
+        var existing = await _storage.ListTreeAsync(user, folder, cancellationToken);
+        var isReplace = existing.Any(f => f.Path.Equals(target, StringComparison.OrdinalIgnoreCase));
+        if (!isReplace && existing.Count >= MaxFiles) return Fail(400, "This project is full (" + MaxFiles + " files).");
+
+        await _storage.WriteAsync(user, folder, target, bytes, cancellationToken);
+        return Json(new { name = target });
+    });
+
+    // POST /Projects/NewFolder/5?path=figures/plots -> creates a sub-folder
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> NewFolder(int id, string? path, CancellationToken cancellationToken) => Run(async () =>
+    {
+        var project = await OwnedAsync(id, cancellationToken);
+        if (project is null) return Fail(404, "Project not found.");
+
+        var parts = SmbPaths.ParseDirectory(path);
+        if (parts is null || parts.Length == 0)
+        {
+            return Fail(400, "Folder names may only use letters, digits, '.', '_' and '-', and go at most " +
+                             SmbPaths.MaxDepth + " levels deep.");
+        }
+
+        var user = project.OwnerName;
+        var folder = project.Article.FolderNameArticle!;
+        var parent = string.Join('/', parts[..^1]);
+
+        var siblings = await _storage.ListDirectoryAsync(user, folder, parent, cancellationToken);
+        if (siblings.Any(f => f.Name.Equals(parts[^1], StringComparison.OrdinalIgnoreCase)))
+        {
+            return Fail(409, "There is already a file or folder called '" + parts[^1] + "' here.");
+        }
+        if (siblings.Count >= MaxEntriesPerFolder) return Fail(400, "This folder is full (" + MaxEntriesPerFolder + " items).");
+
+        await _storage.EnsureDirectoryAsync(user, folder, path!, cancellationToken);
+        return Json(new { path });
     });
 
     // POST /Projects/Cover/5  (multipart, field "file") -> the project picture
@@ -393,7 +434,7 @@ public class ProjectsController : Controller
         var project = await OwnedAsync(id, cancellationToken);
         if (project is null) return Fail(404, "Project not found.");
 
-        if (!SmbPaths.IsSafeFileName(name)) return Fail(400, "Invalid file name.");
+        if (!SmbPaths.TryParseFile(name, out _, out _)) return Fail(400, "Invalid file name.");
         if (name!.Equals(MainTex, StringComparison.OrdinalIgnoreCase)) return Fail(400, "main.tex is the project source and cannot be deleted.");
 
         await _storage.DeleteAsync(project.OwnerName, project.Article.FolderNameArticle!, name, cancellationToken);
@@ -404,6 +445,27 @@ public class ProjectsController : Controller
             await _db.SaveChangesAsync(cancellationToken);
         }
         return Json(new { deleted = name });
+    });
+
+    // POST /Projects/DeleteFolder/5?path=figures -> deletes a sub-folder, only when it is empty
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public Task<IActionResult> DeleteFolder(int id, string? path, CancellationToken cancellationToken) => Run(async () =>
+    {
+        var project = await OwnedAsync(id, cancellationToken);
+        if (project is null) return Fail(404, "Project not found.");
+
+        var parts = SmbPaths.ParseDirectory(path);
+        if (parts is null || parts.Length == 0) return Fail(400, "Invalid folder.");
+
+        var user = project.OwnerName;
+        var folder = project.Article.FolderNameArticle!;
+
+        var inside = await _storage.ListDirectoryAsync(user, folder, path!, cancellationToken);
+        if (inside.Count > 0) return Fail(409, "The folder is not empty. Delete the files inside it first.");
+
+        await _storage.DeleteDirectoryAsync(user, folder, path!, cancellationToken);
+        return Json(new { deleted = path });
     });
 
     // POST /Projects/Publish/5?publish=true|false -> shows or hides the project in browse

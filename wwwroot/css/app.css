@@ -659,3 +659,158 @@ a.sh-tile:focus-visible {
         padding: 22px 16px 26px;
     }
 }
+
+/* ---------- Profile pictures ---------- */
+
+/* The picture sits over the initial letter; the letter is hidden once the picture has loaded
+   (so a transparent PNG does not show it through). */
+.sh-avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+.sh-avatar-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sh-avatar.has-picture {
+    color: transparent;
+}
+
+.sh-avatar-xl {
+    width: 120px;
+    height: 120px;
+    font-size: 2.6rem;
+    box-shadow: 0 0 24px rgba(var(--sh-accent-rgb), 0.25);
+}
+
+/* ---------- Settings: profile ---------- */
+
+.sh-profile-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+}
+
+.sh-picture {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+.sh-picture-name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.sh-actions-center {
+    margin-left: 0;
+    justify-content: center;
+}
+
+.sh-form .sh-actions {
+    margin-left: 0;
+    justify-content: flex-start;
+}
+
+.sh-hint {
+    font-size: 0.8rem;
+    color: var(--sh-muted);
+}
+
+.sh-form {
+    display: grid;
+    gap: 20px;
+    max-width: 560px;
+}
+
+.sh-field {
+    display: grid;
+    gap: 6px;
+}
+
+.sh-field label {
+    font-size: 0.82rem;
+    color: var(--sh-muted);
+}
+
+.sh-field input,
+.sh-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 4px 12px;
+    font: inherit;
+    color: var(--sh-text);
+    caret-color: var(--sh-accent);
+    background: rgba(4, 9, 15, 0.85);
+    border: 1px solid var(--sh-line-strong);
+    border-radius: 2px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.sh-field input {
+    height: 40px;
+}
+
+.sh-field textarea {
+    min-height: 120px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.sh-field input::placeholder,
+.sh-field textarea::placeholder {
+    color: #7f98b0;
+}
+
+.sh-field input:hover,
+.sh-field textarea:hover {
+    border-color: #3a5775;
+}
+
+.sh-field input:focus,
+.sh-field textarea:focus {
+    border-color: var(--sh-accent);
+    background: rgba(6, 13, 22, 0.95);
+    box-shadow:
+        0 0 0 3px rgba(var(--sh-accent-rgb), 0.18),
+        0 0 18px rgba(var(--sh-accent-rgb), 0.12);
+}
+
+.sh-field input[aria-invalid="true"],
+.sh-field textarea[aria-invalid="true"] {
+    border-color: var(--sh-danger);
+}
+
+.sh-field-error {
+    font-size: 0.8rem;
+    color: var(--sh-danger);
+}
+
+.sh-count {
+    justify-self: end;
+}
+
+/* Confirmations use the toast too, with a green border instead of the red one */
+.sh-toast.is-ok {
+    border-color: var(--sh-ok);
+}
+
+@media (max-width: 720px) {
+    .sh-profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+}

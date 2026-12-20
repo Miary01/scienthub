@@ -25,6 +25,8 @@
       data-picture="@Model.Picture"
       data-folder="@Model.Folder"
       data-login-url="@Url.Action("Index", "Login")"
+      data-home-url="@Url.Action("Index", "Home")"
+      data-new-url="@Url.Action("New", "Projects")"
       data-editor-url="@Url.Action("Editor", "Projects")"
       data-mine-url="@Url.Action("Mine", "Projects")"
       data-source-url="@Url.Action("Source", "Projects")"
@@ -49,7 +51,7 @@
             <a class="sh-nav-item" href="@Url.Action("Index", "Home")#home">browse</a>
             <a class="sh-nav-item" href="@Url.Action("Index", "Home")#friends">friends</a>
             <a class="sh-nav-item" href="@Url.Action("Index", "Home")#notifications">notification</a>
-            <span class="sh-nav-item is-disabled" aria-disabled="true">settings</span>
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#settings">settings</a>
         </nav>
 
         <form class="sh-logout" asp-controller="Login" asp-action="Logout" method="post">
@@ -67,7 +69,7 @@
             <label class="ed-switch">
                 <span>project</span>
                 <select id="project-switch" class="ed-select" aria-label="Switch project">
-                    <option value="">New project</option>
+                    <option value="">+ New project</option>
                 </select>
             </label>
         </div>
@@ -124,14 +126,18 @@
                     </label>
 
                     <div class="ed-field">
-                        <span>import picture</span>
+                        <span>picture</span>
                         <div class="ed-cover-row">
-                            <img class="ed-cover" id="cover-preview" alt="Project picture" hidden />
-                            <label class="sh-btn">
-                                choose picture
-                                <input type="file" id="cover-input" accept="image/png,image/jpeg,image/webp" hidden />
-                            </label>
+                            <div class="ed-cover" id="cover-box">
+                                <img id="cover-preview" alt="Project picture" hidden />
+                                <span id="cover-empty">no picture</span>
+                            </div>
+                            <div class="ed-cover-actions">
+                                <button class="sh-btn" type="button" id="cover-btn">choose picture</button>
+                                <button class="sh-btn sh-btn-danger" type="button" id="cover-remove" hidden>remove</button>
+                            </div>
                         </div>
+                        <small class="ed-hint">Use a figure from your folder, upload a picture, or generate a cover.</small>
                     </div>
 
                     <label class="ed-field">
@@ -146,17 +152,39 @@
 
                     <div class="ed-publish-row">
                         <span class="ed-state" id="pub-state">draft</span>
-                        <button class="sh-btn" type="button" id="publish-btn">publish</button>
+                        <button class="sh-btn" type="button" id="publish-btn">publish&hellip;</button>
                     </div>
                 </section>
             </aside>
         </div>
     </main>
 
+    <dialog class="sh-dialog sh-publish" id="publish-dialog" aria-labelledby="pub-title">
+        <div class="sh-dialog-head">
+            <h2 class="sh-dialog-title" id="pub-title">Publish project</h2>
+            <button class="sh-dialog-x" type="button" id="pub-x" aria-label="Close">&times;</button>
+        </div>
+        <p class="sh-publish-lead" id="pub-lead"></p>
+        <ul class="ed-check" id="pub-check"></ul>
+        <p class="sh-publish-log" id="pub-log" hidden></p>
+        <div class="sh-dialog-foot">
+            <label class="sh-btn" id="pub-import-label">
+                import a PDF
+                <input type="file" id="pub-import" accept="application/pdf" hidden />
+            </label>
+            <button class="sh-btn" type="button" id="pub-asis" hidden>publish current PDF</button>
+            <button class="sh-btn sh-btn-danger" type="button" id="pub-unpublish" hidden>unpublish</button>
+            <button class="sh-btn" type="button" id="pub-close">close</button>
+            <button class="sh-btn sh-btn-primary" type="button" id="pub-go">publish</button>
+        </div>
+    </dialog>
+
     <div class="sh-toast" id="sh-toast" role="status" aria-live="polite" hidden></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/stex/stex.min.js"></script>
+    <script src="~/js/sh-common.js" asp-append-version="true"></script>
+    <script src="~/js/cover-picker.js" asp-append-version="true"></script>
     <script src="~/Views/Projects/Editor.cshtml.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,0 +1,154 @@
+@model IReadOnlyList<scienthub.Services.ProjectTemplate>
+@{
+    // Create a project in one step: name, topic, starting template, picture and (optionally) a finished PDF.
+    // Same look as the home page (Layout = null, app.css). Behaviour lives in New.cshtml.js.
+    ViewData["Title"] = "New project";
+    Layout = null;
+    var name = User.Identity?.Name ?? string.Empty;
+    var initial = name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
+    var topics = new[] { "Mathematics", "Physics", "Computer science", "Biology", "Chemistry", "Engineering", "Medicine", "Economics" };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - scienthub</title>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true" />
+</head>
+<body class="sh-body ed-body"
+      data-username="@name"
+      data-login-url="@Url.Action("Index", "Login")"
+      data-editor-url="@Url.Action("Editor", "Projects")"
+      data-save-url="@Url.Action("Save", "Projects")"
+      data-cover-url="@Url.Action("Cover", "Projects")"
+      data-upload-url="@Url.Action("Upload", "Projects")">
+
+    <header class="sh-topbar">
+        <a class="sh-profile" href="@Url.Action("Index", "Home")#home">
+            <span class="sh-avatar" aria-hidden="true">@initial</span>
+            <span class="sh-profile-name">@name</span>
+        </a>
+
+        <nav class="sh-nav" aria-label="Main">
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#home">browse</a>
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#friends">friends</a>
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#notifications">notification</a>
+            <a class="sh-nav-item" href="@Url.Action("Index", "Home")#settings">settings</a>
+        </nav>
+
+        <form class="sh-logout" asp-controller="Login" asp-action="Logout" method="post">
+            <button type="submit">log out</button>
+        </form>
+    </header>
+
+    @Html.AntiForgeryToken()
+
+    <main class="sh-main nw-main">
+        <noscript><p class="sh-empty">scienthub needs JavaScript to be turned on.</p></noscript>
+
+        <div class="ed-head">
+            <h1 class="ed-title">New project</h1>
+            <a class="sh-btn ed-head-link" asp-controller="Projects" asp-action="Modify">open my last project</a>
+        </div>
+
+        <div class="nw-grid">
+            <form class="sh-panel ed-card nw-form" id="new-form" novalidate>
+                <label class="ed-field">
+                    <span>project name</span>
+                    <input class="ed-input" id="project-name" type="text" maxlength="120" autocomplete="off" autofocus
+                           placeholder="e.g. Heat diffusion in thin films" aria-describedby="name-error" />
+                    <small class="ed-error" id="name-error" role="alert" hidden></small>
+                </label>
+
+                <div class="ed-field">
+                    <span>topic</span>
+                    <input class="ed-input" id="project-topic" type="text" maxlength="100" autocomplete="off"
+                           placeholder="pick one below or type your own" aria-label="Topic" />
+                    <div class="nw-chips" id="topic-chips">
+                        @foreach (var topic in topics)
+                        {
+                            <button class="nw-chip" type="button" data-topic="@topic">@topic</button>
+                        }
+                    </div>
+                </div>
+
+                <label class="ed-field">
+                    <span>description <em class="nw-count" id="desc-count">0 / 2000</em></span>
+                    <textarea class="ed-input" id="project-description" rows="4" maxlength="2000"
+                              placeholder="One or two sentences: what is this work about?"></textarea>
+                </label>
+
+                <fieldset class="ed-field nw-templates">
+                    <legend>start from</legend>
+                    @for (var i = 0; i < Model.Count; i++)
+                    {
+                        var t = Model[i];
+                        <label class="nw-template">
+                            <input type="radio" name="template" value="@t.Key" checked="@(i == 0)" />
+                            <span class="nw-template-title">@t.Title</span>
+                            <span class="nw-template-blurb">@t.Blurb</span>
+                        </label>
+                    }
+                </fieldset>
+
+                <div class="ed-field">
+                    <span>picture <em class="nw-count">optional</em></span>
+                    <div class="ed-cover-row">
+                        <div class="ed-cover" id="cover-box">
+                            <img id="cover-preview" alt="Chosen picture" hidden />
+                            <span id="cover-empty">no picture</span>
+                        </div>
+                        <div class="ed-cover-actions">
+                            <button class="sh-btn" type="button" id="cover-btn">choose picture</button>
+                            <button class="sh-btn sh-btn-danger" type="button" id="cover-remove" hidden>remove</button>
+                        </div>
+                    </div>
+                    <small class="ed-hint">Upload one, or generate a cover from the title. You can change it later.</small>
+                </div>
+
+                <div class="ed-field">
+                    <span>already have the finished PDF? <em class="nw-count">optional</em></span>
+                    <div class="ed-cover-row">
+                        <label class="sh-btn">
+                            choose PDF
+                            <input type="file" id="pdf-input" accept="application/pdf" hidden />
+                        </label>
+                        <span class="ed-hint" id="pdf-name">None. You can write and compile in the editor instead.</span>
+                        <button class="sh-btn sh-btn-danger" type="button" id="pdf-remove" hidden>remove</button>
+                    </div>
+                    <small class="ed-hint">With a PDF you can publish straight away, no LaTeX needed.</small>
+                </div>
+
+                <div class="nw-actions">
+                    <span class="ed-status" id="create-status" role="status"></span>
+                    <button class="sh-btn sh-btn-primary" type="submit" id="create-btn">create project</button>
+                </div>
+                <div class="nw-after" id="create-after" hidden></div>
+            </form>
+
+            <aside class="nw-preview" aria-label="Preview">
+                <h2 class="sh-panel-title">How it will look in browse</h2>
+                <div class="sh-card sh-pub">
+                    <div class="sh-pub-head">
+                        <span class="sh-avatar sh-avatar-sm" aria-hidden="true">@initial</span>
+                        <span class="sh-pub-author">@name</span>
+                    </div>
+                    <p class="sh-pub-body" id="pv-title">Untitled publication</p>
+                    <span class="sh-pub-topic" id="pv-topic" hidden></span>
+                    <p class="sh-pub-desc" id="pv-desc" hidden></p>
+                    <img class="sh-pub-cover" id="pv-cover" alt="" hidden />
+                </div>
+                <p class="ed-hint">A new project starts as a draft. Only you see it until you publish it from the editor.</p>
+            </aside>
+        </div>
+    </main>
+
+    <div class="sh-toast" id="sh-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="~/js/sh-common.js" asp-append-version="true"></script>
+    <script src="~/js/cover-picker.js" asp-append-version="true"></script>
+    <script src="~/Views/Projects/New.cshtml.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -63,7 +63,15 @@ public class ProjectsController : Controller
 
     // ---------- pages ----------
 
-    // GET /Projects/Editor        -> a new, unsaved project
+    // GET /Projects/New           -> the "create a project" page (name, topic, template, picture, optional PDF)
+    [HttpGet]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult New()
+    {
+        return View(ProjectTemplates.All);
+    }
+
+    // GET /Projects/Editor        -> nothing to edit yet: the create page
     // GET /Projects/Editor/5      -> modify project 5 (must be yours)
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -71,7 +79,7 @@ public class ProjectsController : Controller
     {
         if (id is null)
         {
-            return View(new EditorViewModel());
+            return RedirectToAction(nameof(New));
         }
 
         var project = await OwnedAsync(id.Value, cancellationToken);
@@ -110,7 +118,7 @@ public class ProjectsController : Controller
 
         var latest = recent.FirstOrDefault(r => SmbPaths.IsSafeFolderName(r.FolderNameArticle));
         return latest is null
-            ? RedirectToAction(nameof(Editor))
+            ? RedirectToAction(nameof(New))
             : RedirectToAction(nameof(Editor), new { id = latest.IdArticle });
     }
 
@@ -204,7 +212,8 @@ public class ProjectsController : Controller
 
     // ---------- saving ----------
 
-    // POST /Projects/Save  (JSON). Creates the project when Id is null, otherwise updates it.
+    // POST /Projects/Save  (JSON). Creates the project when Id is null (from the chosen template), otherwise updates it.
+    // Tex is optional on an update: when it is missing main.tex is left alone.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Save([FromBody] SaveRequest request, CancellationToken cancellationToken) => Run(async () =>
@@ -233,8 +242,13 @@ public class ProjectsController : Controller
             var folder = NewFolderName(name);
             await _storage.EnsureProjectFolderAsync(username, folder, cancellationToken);
 
-            var tex = string.IsNullOrWhiteSpace(request.Tex) ? DefaultTex(name, username) : request.Tex;
+            var template = ProjectTemplates.Find(request.Template);
+            var tex = string.IsNullOrWhiteSpace(request.Tex) ? template.Build(name, username) : request.Tex;
             await _storage.WriteAsync(username, folder, MainTex, Encoding.UTF8.GetBytes(tex), cancellationToken);
+            if (template.FiguresFolder)
+            {
+                await _storage.EnsureDirectoryAsync(username, folder, "figures", cancellationToken);
+            }
 
             var article = new Article
             {
@@ -481,7 +495,7 @@ public class ProjectsController : Controller
             var files = await _storage.ListAsync(project.OwnerName, project.Article.FolderNameArticle!, cancellationToken);
             if (!files.Any(f => f.Name.Equals(MainPdf, StringComparison.OrdinalIgnoreCase)))
             {
-                return Fail(409, "Compile the project first: there is no PDF to publish yet.");
+                return Fail(409, "There is no PDF to publish yet. Compile the project, or import a PDF.");
             }
         }
 
@@ -494,7 +508,7 @@ public class ProjectsController : Controller
 
     // ---------- helpers ----------
 
-    public sealed record SaveRequest(int? Id, string? Name, string? Description, string? Topic, string? Tex);
+    public sealed record SaveRequest(int? Id, string? Name, string? Description, string? Topic, string? Tex, string? Template = null);
 
     private sealed record Project(Article Article, int OwnerId, string OwnerName);
 
@@ -570,37 +584,4 @@ public class ProjectsController : Controller
         if (slug.Length == 0) slug = "project";
         return slug + "-" + Guid.NewGuid().ToString("N")[..6];
     }
-
-    private static string EscapeLatex(string text)
-    {
-        var sb = new StringBuilder();
-        foreach (var c in text)
-        {
-            switch (c)
-            {
-                case '\\': sb.Append(@"\textbackslash{}"); break;
-                case '~': sb.Append(@"\textasciitilde{}"); break;
-                case '^': sb.Append(@"\textasciicircum{}"); break;
-                case '&': case '%': case '$': case '#': case '_': case '{': case '}':
-                    sb.Append('\\').Append(c);
-                    break;
-                default: sb.Append(c); break;
-            }
-        }
-        return sb.ToString();
-    }
-
-    private static string DefaultTex(string title, string author) =>
-        "\\documentclass[11pt]{article}\n" +
-        "\\usepackage[utf8]{inputenc}\n" +
-        "\\usepackage[T1]{fontenc}\n" +
-        "\\usepackage{amsmath, graphicx}\n\n" +
-        "\\title{" + EscapeLatex(title) + "}\n" +
-        "\\author{" + EscapeLatex(author) + "}\n" +
-        "\\date{\\today}\n\n" +
-        "\\begin{document}\n" +
-        "\\maketitle\n\n" +
-        "\\begin{abstract}\nA short summary of the work.\n\\end{abstract}\n\n" +
-        "\\section{Introduction}\nStart writing here.\n\n" +
-        "\\end{document}\n";
 }

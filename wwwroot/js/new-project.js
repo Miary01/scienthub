@@ -1,4 +1,4 @@
-// Collocated with Views/Projects/New.cshtml
+// Page script, loaded from the matching view in Views/ (see the <script> tag at its bottom).
 // One form to start a project: name, topic, template, optional picture and optional finished PDF.
 // The project is created first, then the picture and PDF are added to its folder, then the editor opens.
 // Needs wwwroot/js/sh-common.js and wwwroot/js/cover-picker.js. Everything typed goes in with textContent.

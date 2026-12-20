@@ -1,4 +1,4 @@
-// Collocated with Views/Login/Signup.cshtml
+// Page script, loaded from the matching view in Views/ (see the <script> tag at its bottom).
 (function () {
     "use strict";
 

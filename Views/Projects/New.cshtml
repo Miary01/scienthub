@@ -1,7 +1,7 @@
 @model IReadOnlyList<scienthub.Services.ProjectTemplate>
 @{
     // Create a project in one step: name, topic, starting template, picture and (optionally) a finished PDF.
-    // Same look as the home page (Layout = null, app.css). Behaviour lives in New.cshtml.js.
+    // Same look as the home page (Layout = null, app.css). Behaviour lives in wwwroot/js/new-project.js.
     ViewData["Title"] = "New project";
     Layout = null;
     var name = User.Identity?.Name ?? string.Empty;
@@ -149,6 +149,6 @@
 
     <script src="~/js/sh-common.js" asp-append-version="true"></script>
     <script src="~/js/cover-picker.js" asp-append-version="true"></script>
-    <script src="~/Views/Projects/New.cshtml.js" asp-append-version="true"></script>
+    <script src="~/js/new-project.js" asp-append-version="true"></script>
 </body>
 </html>

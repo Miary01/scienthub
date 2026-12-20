@@ -1,4 +1,4 @@
-// Collocated with Views/Projects/Editor.cshtml
+// Page script, loaded from the matching view in Views/ (see the <script> tag at its bottom).
 // LaTeX editor | PDF preview | online folder + project form, with a publish dialog and the cover picker.
 // New projects are made on the Projects/New page. Needs wwwroot/js/sh-common.js and wwwroot/js/cover-picker.js.
 // Everything that comes from the server is written with textContent, never innerHTML.
@@ -151,7 +151,7 @@
     if (window.CodeMirror) {
         cm = window.CodeMirror.fromTextArea(texArea, {
             mode: "stex",
-            theme: "material-darker",
+            theme: "default",
             lineNumbers: true,
             lineWrapping: true,
             indentUnit: 2,

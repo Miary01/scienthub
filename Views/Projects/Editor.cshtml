@@ -1,7 +1,7 @@
 @model EditorViewModel
 @{
     // Create / modify a project: LaTeX editor | PDF preview | online folder + project form.
-    // Same look as the home page (Layout = null, app.css). Behaviour lives in Editor.cshtml.js.
+    // Same look as the home page (Layout = null, app.css). Behaviour lives in wwwroot/js/editor.js.
     ViewData["Title"] = "Editor";
     Layout = null;
     var name = User.Identity?.Name ?? string.Empty;
@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/editor.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
 </head>
 <body class="sh-body ed-body"
       data-id="@Model.Id"
@@ -185,6 +184,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/stex/stex.min.js"></script>
     <script src="~/js/sh-common.js" asp-append-version="true"></script>
     <script src="~/js/cover-picker.js" asp-append-version="true"></script>
-    <script src="~/Views/Projects/Editor.cshtml.js" asp-append-version="true"></script>
+    <script src="~/js/editor.js" asp-append-version="true"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Collocated with Views/Home/Index.cshtml
+// Page script, loaded from the matching view in Views/ (see the <script> tag at its bottom).
 // Switches between the home, friends, notifications and settings views and loads their data as JSON.
 // Also drives the friend buttons: add / accept / decline / cancel / remove (a removal has to be confirmed
 // by the other account, from its notifications).

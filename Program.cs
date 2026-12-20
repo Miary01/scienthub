@@ -90,7 +90,11 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();   // replaces app.UseStaticFiles()
+// Serves wwwroot straight from disk. MapStaticAssets below only knows the files that existed at build
+// time, so without this a CSS/JS file added while the app is running (hot reload) would answer 404.
+app.UseStaticFiles();
+
+app.MapStaticAssets();   // fingerprinted/compressed assets from the build manifest
 
 // Default MVC route
 app.MapControllerRoute(

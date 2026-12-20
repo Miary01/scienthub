@@ -1,6 +1,6 @@
 ﻿@{
     // One page for the whole signed-in app: home, friends, notifications and settings are views inside it,
-    // switched by Index.cshtml.js (#home, #friends, #notifications, #settings). No separate pages to load.
+    // switched by wwwroot/js/home.js (#home, #friends, #notifications, #settings). No separate pages to load.
     ViewData["Title"] = "Home";
     Layout = null;
     var name = User.Identity?.Name ?? string.Empty;
@@ -173,6 +173,6 @@
 
     <div class="sh-toast" id="sh-toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="~/Views/Home/Index.cshtml.js" asp-append-version="true"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
 </body>
 </html>

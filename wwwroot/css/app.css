@@ -1,34 +1,40 @@
-/* scienthub app pages (home, friends, notifications).
-   Same dark "lab instrument" look as the login pages: graph-paper grid, cyan phosphor accent,
-   monospace type and corner registration marks on panels.
-   Loaded by Views/Shared/_AppLayout.cshtml only. */
+/* scienthub app pages (home, friends, notifications, settings).
+   Clean white "social network" look: white top bar, light page background, white rounded cards,
+   one blue accent, system sans-serif type.
+   Loaded by Home/Index, Projects/New and Projects/Editor. */
 
 html {
-    background: #060a10;
+    background: #f0f2f5; /* use #ffffff here and in --sh-bg below for a fully white page */
 }
 
-/* ---------- Theme tokens (identical values to Views/Login/Index.cshtml.css) ---------- */
+/* ---------- Theme tokens ---------- */
 
 .sh-body {
-    --sh-bg: #060a10;
-    --sh-panel-top: rgba(14, 24, 37, 0.92);
-    --sh-panel-bottom: rgba(9, 15, 24, 0.92);
-    --sh-line: #1b2a3b;
-    --sh-line-strong: #2a4058;
-    --sh-text: #d6e6f2;
-    --sh-muted: #8aa3ba;
-    --sh-accent: #4cc9f0;
-    --sh-accent-rgb: 76, 201, 240;
-    --sh-ok: #2ee6a6;
-    --sh-danger: #ff6b7a;
+    --sh-bg: #f0f2f5;
+    --sh-surface: #ffffff;
+    --sh-surface-2: #f7f8fa;
+    --sh-hover: #f2f3f5;
+    --sh-line: #e4e6eb;
+    --sh-line-strong: #ced0d4;
+    --sh-text: #1c1e21;
+    --sh-muted: #65676b;
+    --sh-accent: #1877f2;
+    --sh-accent-dark: #1664d0;
+    --sh-accent-soft: #e7f3ff;
+    --sh-accent-rgb: 24, 119, 242;
+    --sh-ok: #1f9d55;
+    --sh-danger: #e41e3f;
+    --sh-radius: 10px;
+    --sh-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 
     margin: 0;
     min-height: 100vh;
     color: var(--sh-text);
-    font-family: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color-scheme: dark;
+    background: var(--sh-bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color-scheme: light;
 }
 
 .sh-body *,
@@ -43,29 +49,11 @@ html {
     padding: 0;
 }
 
-/* Full-viewport backdrop: glow + major/minor graph-paper grid + vignette. */
-.sh-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
-        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(var(--sh-accent-rgb), 0.14), transparent 70%),
-        radial-gradient(ellipse 50% 40% at 85% 100%, rgba(46, 230, 166, 0.07), transparent 70%),
-        linear-gradient(rgba(var(--sh-accent-rgb), 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
-        linear-gradient(90deg, rgba(var(--sh-accent-rgb), 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
-        linear-gradient(rgba(var(--sh-accent-rgb), 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
-        linear-gradient(90deg, rgba(var(--sh-accent-rgb), 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
-        var(--sh-bg);
-}
-
 .sh-body a:focus-visible,
 .sh-body button:focus-visible,
 .sh-body input:focus-visible {
     outline: 2px solid var(--sh-accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
 .sh-visually-hidden {
@@ -94,69 +82,57 @@ html {
     display: flex;
     align-items: center;
     gap: 24px;
-    height: 64px;
-    padding: 0 clamp(16px, 3vw, 40px);
-    background: rgba(9, 15, 24, 0.88);
-    border-bottom: 1px solid var(--sh-line-strong);
-    backdrop-filter: blur(8px);
-}
-
-/* Glowing hairline, same one that tops the login card */
-.sh-topbar::after {
-    content: "";
-    position: absolute;
-    left: 14%;
-    right: 14%;
-    bottom: -1px;
-    height: 1px;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, var(--sh-accent), transparent);
-    box-shadow: 0 0 14px rgba(var(--sh-accent-rgb), 0.7);
+    height: 56px;
+    padding: 0 clamp(12px, 2vw, 24px);
+    background: var(--sh-surface);
+    border-bottom: 1px solid var(--sh-line);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
 .sh-profile {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
     margin-right: auto;
+    padding: 4px 12px 4px 4px;
     color: var(--sh-text);
     text-decoration: none;
+    border-radius: 999px;
+    transition: background-color 0.15s;
+}
+
+.sh-profile:hover,
+.sh-profile:focus-visible {
+    background: var(--sh-hover);
 }
 
 .sh-profile-name {
     overflow: hidden;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.sh-profile:hover .sh-profile-name,
-.sh-profile:focus-visible .sh-profile-name {
-    color: var(--sh-accent);
-}
-
 .sh-avatar {
+    position: relative;
     flex: none;
     display: grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
     font-weight: 600;
     color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.08);
-    border: 1px solid var(--sh-accent);
+    background: var(--sh-accent-soft);
     border-radius: 50%;
-    box-shadow: 0 0 12px rgba(var(--sh-accent-rgb), 0.2);
 }
 
 .sh-avatar-sm {
-    width: 30px;
-    height: 30px;
-    font-size: 0.8rem;
-    box-shadow: none;
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
 }
 
 .sh-nav {
@@ -165,27 +141,24 @@ html {
 }
 
 .sh-nav-item {
-    padding: 8px 14px;
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    padding: 8px 16px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-transform: capitalize;
     color: var(--sh-muted);
     text-decoration: none;
-    border: 1px solid transparent;
-    border-radius: 2px;
-    transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    border-radius: 8px;
+    transition: background-color 0.15s, color 0.15s;
 }
 
 a.sh-nav-item:hover,
 a.sh-nav-item:focus-visible {
-    color: var(--sh-accent);
-    border-color: var(--sh-line-strong);
+    background: var(--sh-hover);
 }
 
 .sh-nav-item.is-active {
     color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.08);
-    border-color: var(--sh-accent);
+    background: var(--sh-accent-soft);
 }
 
 .sh-nav-item.is-disabled {
@@ -194,92 +167,70 @@ a.sh-nav-item:focus-visible {
 }
 
 .sh-logout button {
-    padding: 6px 18px;
+    padding: 7px 16px;
     font: inherit;
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--sh-muted);
-    background: rgba(11, 18, 28, 0.6);
-    border: 1px solid var(--sh-line-strong);
-    border-radius: 2px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--sh-text);
+    background: var(--sh-line);
+    border: 0;
+    border-radius: 8px;
     cursor: pointer;
-    transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    transition: background-color 0.15s;
 }
 
 .sh-logout button:hover,
 .sh-logout button:focus-visible {
-    color: var(--sh-accent);
-    border-color: var(--sh-accent);
-    box-shadow: 0 0 14px rgba(var(--sh-accent-rgb), 0.25);
+    background: var(--sh-line-strong);
 }
 
 /* ---------- Page body ---------- */
 
 .sh-main {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1180px;
     margin: 0 auto;
-    padding: 36px clamp(16px, 3vw, 40px) 64px;
+    padding: 24px clamp(12px, 2vw, 24px) 56px;
 }
 
 .sh-home {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 32px;
+    gap: 24px;
     align-items: start;
 }
 
 .sh-side {
     display: grid;
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    position: sticky;
+    top: 80px;
 }
 
 .sh-stack {
     display: grid;
-    gap: 28px;
-    max-width: 960px;
+    gap: 16px;
+    max-width: 760px;
     margin: 0 auto;
 }
 
-/* ---------- Panel (login-card look: registration marks + hairline) ---------- */
+/* ---------- Panel (white card) ---------- */
 
 .sh-panel {
     position: relative;
-    padding: 28px 28px 32px;
-    background: linear-gradient(180deg, var(--sh-panel-top), var(--sh-panel-bottom));
-    border: 1px solid var(--sh-line);
-    border-radius: 2px;
-    box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.6),
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        0 0 60px rgba(var(--sh-accent-rgb), 0.06);
-}
-
-.sh-panel::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    pointer-events: none;
-    background:
-        linear-gradient(var(--sh-accent), var(--sh-accent)) top left / 16px 1px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) top left / 1px 16px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) top right / 16px 1px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) top right / 1px 16px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) bottom left / 16px 1px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) bottom left / 1px 16px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) bottom right / 16px 1px,
-        linear-gradient(var(--sh-accent), var(--sh-accent)) bottom right / 1px 16px;
-    background-repeat: no-repeat;
+    padding: 20px 20px 24px;
+    background: var(--sh-surface);
+    border-radius: var(--sh-radius);
+    box-shadow: var(--sh-shadow);
 }
 
 .sh-panel-title {
-    margin-bottom: 22px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--sh-muted);
+    margin-bottom: 16px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--sh-text);
 }
 
 /* ---------- Lists and cards ---------- */
@@ -290,23 +241,24 @@ a.sh-nav-item:focus-visible {
     list-style: none;
 }
 
+/* Inside the Publications panel the cards are posts: they get their own white card on the grey page */
 .sh-card {
-    padding: 16px 18px;
-    background: rgba(4, 9, 15, 0.55);
-    border: 1px solid var(--sh-line-strong);
-    border-radius: 2px;
+    padding: 14px 16px;
+    background: var(--sh-surface);
+    border: 1px solid var(--sh-line);
+    border-radius: var(--sh-radius);
 }
 
 .sh-pub {
     display: grid;
-    gap: 12px;
+    gap: 10px;
 }
 
 .sh-pub-head,
 .sh-person {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 .sh-pub-author,
@@ -314,30 +266,30 @@ a.sh-nav-item:focus-visible {
     min-width: 0;
     overflow-wrap: anywhere;
     font-weight: 600;
-    letter-spacing: 0.06em;
 }
 
+/* the project title acts as the post headline */
 .sh-pub-body {
-    padding: 14px 16px;
     overflow-wrap: anywhere;
-    background: rgba(4, 9, 15, 0.85);
-    border: 1px solid var(--sh-line);
-    border-radius: 2px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
 }
 
 .sh-pub-link {
     justify-self: start;
+    font-weight: 600;
     color: var(--sh-accent);
-    text-underline-offset: 3px;
+    text-decoration: none;
 }
 
 .sh-pub-link:hover {
-    text-shadow: 0 0 12px rgba(var(--sh-accent-rgb), 0.6);
+    text-decoration: underline;
 }
 
 .sh-pub-folder {
     overflow-wrap: anywhere;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--sh-muted);
 }
 
@@ -345,27 +297,25 @@ a.sh-nav-item:focus-visible {
     padding: 28px 16px;
     text-align: center;
     color: var(--sh-muted);
-    border: 1px dashed var(--sh-line-strong);
-    border-radius: 2px;
+    background: var(--sh-surface-2);
+    border-radius: var(--sh-radius);
 }
 
 .sh-retry {
     margin-top: 12px;
-    padding: 6px 16px;
+    padding: 7px 16px;
     font: inherit;
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
+    font-size: 0.88rem;
+    font-weight: 600;
     color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.08);
-    border: 1px solid var(--sh-accent);
-    border-radius: 2px;
+    background: var(--sh-accent-soft);
+    border: 0;
+    border-radius: 8px;
     cursor: pointer;
 }
 
 .sh-retry:hover {
-    color: #04121a;
-    background: var(--sh-accent);
+    background: #d8e9fd;
 }
 
 /* ---------- Search ---------- */
@@ -376,63 +326,62 @@ a.sh-nav-item:focus-visible {
 }
 
 .sh-search-spaced {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .sh-search input {
     flex: 1 1 auto;
     min-width: 0;
     height: 40px;
-    padding: 4px 12px;
+    padding: 4px 16px;
     font: inherit;
     color: var(--sh-text);
     caret-color: var(--sh-accent);
-    background: rgba(4, 9, 15, 0.85);
-    border: 1px solid var(--sh-line-strong);
-    border-radius: 2px;
+    background: var(--sh-hover);
+    border: 1px solid transparent;
+    border-radius: 999px;
     outline: none;
     -webkit-appearance: none;
     appearance: none;
-    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
 
 .sh-search input::placeholder {
-    color: #7f98b0;
-}
-
-.sh-search input:hover {
-    border-color: #3a5775;
+    color: var(--sh-muted);
 }
 
 .sh-search input:focus {
+    background: var(--sh-surface);
     border-color: var(--sh-accent);
-    background: rgba(6, 13, 22, 0.95);
-    box-shadow:
-        0 0 0 3px rgba(var(--sh-accent-rgb), 0.18),
-        0 0 18px rgba(var(--sh-accent-rgb), 0.12);
+    box-shadow: 0 0 0 3px rgba(var(--sh-accent-rgb), 0.15);
 }
 
 .sh-search button {
     flex: none;
     height: 40px;
-    padding: 0 16px;
+    padding: 0 18px;
     font: inherit;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.08);
-    border: 1px solid var(--sh-accent);
-    border-radius: 2px;
+    text-transform: capitalize;
+    color: #fff;
+    background: var(--sh-accent);
+    border: 0;
+    border-radius: 999px;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    transition: background-color 0.15s;
 }
 
 .sh-search button:hover {
-    color: #04121a;
-    background: var(--sh-accent);
-    box-shadow: 0 0 24px rgba(var(--sh-accent-rgb), 0.35);
+    background: var(--sh-accent-dark);
+}
+
+/* the side search sits in its own white card */
+.sh-side > .sh-search {
+    padding: 12px;
+    background: var(--sh-surface);
+    border-radius: var(--sh-radius);
+    box-shadow: var(--sh-shadow);
 }
 
 /* ---------- Project tiles (links to the project editor) ---------- */
@@ -440,22 +389,18 @@ a.sh-nav-item:focus-visible {
 .sh-tile {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     width: 100%;
-    min-height: 124px;
-    padding: 16px;
+    padding: 16px 18px;
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.98rem;
     font-weight: 600;
-    letter-spacing: 0.2em;
-    text-align: center;
-    text-transform: uppercase;
-    color: var(--sh-muted);
-    background: rgba(11, 18, 28, 0.6);
-    border: 1px dashed var(--sh-line-strong);
-    border-radius: 2px;
+    color: var(--sh-text);
+    background: var(--sh-surface);
+    border-radius: var(--sh-radius);
+    box-shadow: var(--sh-shadow);
 }
 
 .sh-tile:disabled {
@@ -465,46 +410,44 @@ a.sh-nav-item:focus-visible {
 a.sh-tile {
     text-decoration: none;
     cursor: pointer;
-    transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    transition: background-color 0.15s, color 0.15s;
 }
 
 a.sh-tile:hover,
 a.sh-tile:focus-visible {
     color: var(--sh-accent);
-    border-color: var(--sh-accent);
-    box-shadow: 0 0 18px rgba(var(--sh-accent-rgb), 0.15);
+    background: var(--sh-accent-soft);
 }
 
 /* ---------- Browse: extras on a published project ---------- */
 
 .sh-pub-topic {
-    display: inline-block;
-    margin: 4px 0 0;
-    font-size: 0.7rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    justify-self: start;
+    padding: 2px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--sh-accent);
+    background: var(--sh-accent-soft);
+    border-radius: 999px;
 }
 
 .sh-pub-desc {
-    margin-top: 6px;
-    color: var(--sh-muted);
+    color: var(--sh-text);
 }
 
 .sh-pub-cover {
     display: block;
     width: 100%;
-    max-height: 220px;
-    margin-top: 10px;
+    max-height: 340px;
+    margin-top: 2px;
     object-fit: cover;
-    border: 1px solid var(--sh-line-strong);
+    border-radius: 8px;
 }
 
 .sh-tile-note {
-    font-size: 0.7rem;
+    font-size: 0.82rem;
     font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: none;
+    color: var(--sh-muted);
 }
 
 /* ---------- Friends: action buttons, status tags, notification badge, toast ---------- */
@@ -531,44 +474,37 @@ a.sh-tile:focus-visible {
 }
 
 .sh-tag {
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
+    font-size: 0.82rem;
     color: var(--sh-muted);
 }
 
+/* default button = soft grey (secondary); .sh-btn-primary = solid blue */
 .sh-btn {
-    padding: 6px 14px;
+    padding: 7px 14px;
     font: inherit;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.08);
-    border: 1px solid var(--sh-accent);
-    border-radius: 2px;
+    color: var(--sh-text);
+    background: var(--sh-line);
+    border: 0;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    transition: background-color 0.15s, color 0.15s;
 }
 
 .sh-btn:hover:not(:disabled),
 .sh-btn:focus-visible {
-    color: #04121a;
-    background: var(--sh-accent);
-    box-shadow: 0 0 18px rgba(var(--sh-accent-rgb), 0.3);
+    background: var(--sh-line-strong);
 }
 
 .sh-btn-danger {
     color: var(--sh-danger);
-    background: rgba(255, 107, 122, 0.08);
-    border-color: var(--sh-danger);
+    background: #fdeaed;
 }
 
 .sh-btn-danger:hover:not(:disabled),
 .sh-btn-danger:focus-visible {
-    color: #1a0509;
-    background: var(--sh-danger);
-    box-shadow: 0 0 18px rgba(255, 107, 122, 0.3);
+    background: #fad3da;
 }
 
 .sh-btn:disabled {
@@ -583,13 +519,11 @@ a.sh-tile:focus-visible {
     height: 18px;
     margin-left: 8px;
     padding: 0 5px;
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    color: #04121a;
-    background: var(--sh-accent);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--sh-danger);
     border-radius: 9px;
-    box-shadow: 0 0 10px rgba(var(--sh-accent-rgb), 0.5);
 }
 
 .sh-toast {
@@ -598,77 +532,24 @@ a.sh-tile:focus-visible {
     bottom: 24px;
     z-index: 20;
     max-width: min(92vw, 520px);
-    padding: 10px 16px;
+    padding: 12px 18px;
     transform: translateX(-50%);
-    color: var(--sh-text);
-    background: rgba(9, 15, 24, 0.96);
-    border: 1px solid var(--sh-danger);
-    border-radius: 2px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    background: #323436;
+    border-left: 4px solid var(--sh-danger);
+    border-radius: 8px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
 }
 
-/* ---------- Small screens ---------- */
-
-@media (max-width: 900px) {
-    .sh-home {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* Search first, then the two project tiles side by side, so the feed isn't pushed far down */
-    .sh-side {
-        order: -1;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
-
-    .sh-side .sh-search {
-        grid-column: 1 / -1;
-    }
-
-    .sh-tile {
-        min-height: 0;
-        padding: 14px 10px;
-        font-size: 0.72rem;
-        letter-spacing: 0.14em;
-    }
-}
-
-@media (max-width: 720px) {
-    .sh-topbar {
-        flex-wrap: wrap;
-        height: auto;
-        gap: 8px 12px;
-        padding-top: 10px;
-        padding-bottom: 10px;
-    }
-
-    .sh-nav {
-        order: 3;
-        flex: 1 0 100%;
-        justify-content: space-between;
-        overflow-x: auto;
-    }
-
-    .sh-nav-item {
-        padding: 8px;
-        font-size: 0.68rem;
-        letter-spacing: 0.1em;
-    }
-
-    .sh-panel {
-        padding: 22px 16px 26px;
-    }
+/* Confirmations use the toast too, with a green edge instead of the red one */
+.sh-toast.is-ok {
+    border-left-color: var(--sh-ok);
 }
 
 /* ---------- Profile pictures ---------- */
 
 /* The picture sits over the initial letter; the letter is hidden once the picture has loaded
    (so a transparent PNG does not show it through). */
-.sh-avatar {
-    position: relative;
-    overflow: hidden;
-}
-
 .sh-avatar-img {
     position: absolute;
     inset: 0;
@@ -685,7 +566,6 @@ a.sh-tile:focus-visible {
     width: 120px;
     height: 120px;
     font-size: 2.6rem;
-    box-shadow: 0 0 24px rgba(var(--sh-accent-rgb), 0.25);
 }
 
 /* ---------- Settings: profile ---------- */
@@ -707,8 +587,8 @@ a.sh-tile:focus-visible {
 .sh-picture-name {
     max-width: 100%;
     overflow-wrap: anywhere;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-size: 1.1rem;
+    font-weight: 700;
 }
 
 .sh-actions-center {
@@ -722,13 +602,13 @@ a.sh-tile:focus-visible {
 }
 
 .sh-hint {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--sh-muted);
 }
 
 .sh-form {
     display: grid;
-    gap: 20px;
+    gap: 18px;
     max-width: 560px;
 }
 
@@ -738,7 +618,8 @@ a.sh-tile:focus-visible {
 }
 
 .sh-field label {
-    font-size: 0.82rem;
+    font-size: 0.86rem;
+    font-weight: 600;
     color: var(--sh-muted);
 }
 
@@ -750,17 +631,17 @@ a.sh-tile:focus-visible {
     font: inherit;
     color: var(--sh-text);
     caret-color: var(--sh-accent);
-    background: rgba(4, 9, 15, 0.85);
+    background: var(--sh-surface);
     border: 1px solid var(--sh-line-strong);
-    border-radius: 2px;
+    border-radius: 8px;
     outline: none;
     -webkit-appearance: none;
     appearance: none;
-    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .sh-field input {
-    height: 40px;
+    height: 42px;
 }
 
 .sh-field textarea {
@@ -772,21 +653,13 @@ a.sh-tile:focus-visible {
 
 .sh-field input::placeholder,
 .sh-field textarea::placeholder {
-    color: #7f98b0;
-}
-
-.sh-field input:hover,
-.sh-field textarea:hover {
-    border-color: #3a5775;
+    color: #8a8d91;
 }
 
 .sh-field input:focus,
 .sh-field textarea:focus {
     border-color: var(--sh-accent);
-    background: rgba(6, 13, 22, 0.95);
-    box-shadow:
-        0 0 0 3px rgba(var(--sh-accent-rgb), 0.18),
-        0 0 18px rgba(var(--sh-accent-rgb), 0.12);
+    box-shadow: 0 0 0 3px rgba(var(--sh-accent-rgb), 0.15);
 }
 
 .sh-field input[aria-invalid="true"],
@@ -795,7 +668,7 @@ a.sh-tile:focus-visible {
 }
 
 .sh-field-error {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: var(--sh-danger);
 }
 
@@ -803,12 +676,78 @@ a.sh-tile:focus-visible {
     justify-self: end;
 }
 
-/* Confirmations use the toast too, with a green border instead of the red one */
-.sh-toast.is-ok {
-    border-color: var(--sh-ok);
+/* The primary action of a form: solid blue (used by "save changes" etc.) */
+.sh-form .sh-btn:not(.sh-btn-danger) {
+    color: #fff;
+    background: var(--sh-accent);
+}
+
+.sh-form .sh-btn:not(.sh-btn-danger):hover:not(:disabled) {
+    background: var(--sh-accent-dark);
+}
+
+/* Home feed: posts sit directly on the grey page, like a social network timeline */
+.sh-home > .sh-panel {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.sh-home > .sh-panel .sh-card {
+    padding: 16px 18px;
+    border: 0;
+    box-shadow: var(--sh-shadow);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 900px) {
+    .sh-home {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Search first, then the two project tiles side by side, so the feed isn't pushed far down */
+    .sh-side {
+        position: static;
+        order: -1;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .sh-side .sh-search {
+        grid-column: 1 / -1;
+    }
+
+    .sh-tile {
+        padding: 14px 12px;
+        font-size: 0.9rem;
+    }
 }
 
 @media (max-width: 720px) {
+    .sh-topbar {
+        flex-wrap: wrap;
+        height: auto;
+        gap: 6px 12px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .sh-nav {
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+    }
+
+    .sh-nav-item {
+        padding: 8px 10px;
+        font-size: 0.86rem;
+    }
+
+    .sh-panel {
+        padding: 16px 14px 20px;
+    }
+
     .sh-profile-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 28px;

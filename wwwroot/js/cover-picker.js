@@ -451,7 +451,7 @@
                 const h = preview.height;
                 ctx.clearRect(0, 0, w, h);
                 if (!source) {
-                    ctx.fillStyle = "#0b1420";
+                    ctx.fillStyle = "#e4e6eb";
                     ctx.fillRect(0, 0, w, h);
                     return;
                 }
@@ -463,7 +463,7 @@
             }
 
             function paintImage(ctx, w, h, src) {
-                ctx.fillStyle = "#0b1420";
+                ctx.fillStyle = "#e4e6eb";
                 ctx.fillRect(0, 0, w, h);
                 const p = place(w, h, src.img.naturalWidth, src.img.naturalHeight, src.view);
                 ctx.drawImage(src.img, p.dx, p.dy, p.dw, p.dh);

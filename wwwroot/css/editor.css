@@ -14,7 +14,6 @@
 .ed-title {
     font-size: 1.6rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
 }
 
 .ed-switch {
@@ -23,8 +22,6 @@
     gap: 10px;
     margin-left: auto;
     font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
     color: var(--sh-muted);
 }
 
@@ -75,7 +72,7 @@
     flex: 1;
     min-height: 0;
     border: 1px solid var(--sh-line-strong);
-    background: rgba(4, 9, 15, 0.7);
+    background: var(--sh-surface-2);
 }
 
 .ed-code textarea {
@@ -97,7 +94,7 @@
 }
 
 .ed-code .CodeMirror-gutters {
-    background: rgba(4, 9, 15, 0.5);
+    background: var(--sh-surface-2);
     border-right: 1px solid var(--sh-line);
 }
 
@@ -109,7 +106,7 @@
     flex: 1;
     min-height: 0;
     border: 1px solid var(--sh-line-strong);
-    background: rgba(4, 9, 15, 0.7);
+    background: var(--sh-surface-2);
 }
 
 .ed-pdf-wrap .sh-empty {
@@ -131,8 +128,6 @@
 
 .ed-log summary {
     cursor: pointer;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
 }
 
 .ed-log pre {
@@ -142,7 +137,7 @@
     overflow: auto;
     white-space: pre-wrap;
     color: var(--sh-text);
-    background: rgba(4, 9, 15, 0.8);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
 }
 
@@ -206,7 +201,7 @@
     align-items: center;
     gap: 10px;
     padding: 6px 8px;
-    background: rgba(4, 9, 15, 0.55);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
 }
 
@@ -217,9 +212,8 @@
     width: 34px;
     height: 34px;
     font-size: 0.6rem;
-    text-transform: uppercase;
     color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.1);
+    background: var(--sh-accent-soft);
     border: 1px solid var(--sh-line-strong);
 }
 
@@ -286,8 +280,6 @@ a.ed-file-name[href]:hover,
 
 .ed-field > span {
     font-size: 0.68rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
     color: var(--sh-muted);
 }
 
@@ -297,9 +289,9 @@ a.ed-file-name[href]:hover,
     padding: 8px 10px;
     font: inherit;
     color: var(--sh-text);
-    background: rgba(4, 9, 15, 0.7);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
-    border-radius: 2px;
+    border-radius: 8px;
 }
 
 textarea.ed-input {
@@ -309,7 +301,6 @@ textarea.ed-input {
 .ed-select {
     width: auto;
     max-width: 280px;
-    letter-spacing: 0;
     text-transform: none;
 }
 
@@ -327,10 +318,8 @@ textarea.ed-input {
     aspect-ratio: 1200 / 630;
     overflow: hidden;
     font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--sh-muted);
-    background: rgba(4, 9, 15, 0.55);
+    background: var(--sh-surface-2);
     border: 1px dashed var(--sh-line-strong);
 }
 
@@ -358,58 +347,6 @@ textarea.ed-input {
 
 .ed-state {
     font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--sh-muted);
-}
-
-.ed-state.is-live {
-    color: var(--sh-ok);
-}
-
-.sh-toast.is-ok {
-    border-color: var(--sh-ok);
-}
-
-/* label styled as a button */
-label.sh-btn {
-    display: inline-block;
-}
-
-@media (max-width: 1280px) {
-    .ed-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-
-    .ed-side {
-        grid-column: 1 / -1;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 800px) {
-    .ed-grid,
-    .ed-side {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .ed-pane {
-        height: 70vh;
-        min-height: 420px;
-    }
-}
-
-.ed-publish-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 20px;
-}
-
-.ed-state {
-    font-size: 0.72rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
     color: var(--sh-muted);
 }
 
@@ -468,13 +405,14 @@ label.sh-btn {
 }
 
 .sh-btn-primary {
-    color: #04121a;
+    color: #fff;
     background: var(--sh-accent);
 }
 
 .sh-btn-primary:hover:not(:disabled),
 .sh-btn-primary:focus-visible {
-    filter: brightness(1.12);
+    background: var(--sh-accent-dark);
+    filter: none;
 }
 
 /* ================= dialogs (publish, picture picker) ================= */
@@ -485,14 +423,14 @@ label.sh-btn {
     padding: 0;
     overflow: auto;
     color: var(--sh-text);
-    background: linear-gradient(180deg, var(--sh-panel-top), var(--sh-panel-bottom));
-    border: 1px solid var(--sh-line-strong);
-    border-radius: 2px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 60px rgba(var(--sh-accent-rgb), 0.08);
+    background: #fff;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
 }
 
 .sh-dialog::backdrop {
-    background: rgba(2, 6, 10, 0.78);
+    background: rgba(0, 0, 0, 0.4);
 }
 
 .sh-publish {
@@ -507,9 +445,8 @@ label.sh-btn {
 }
 
 .sh-dialog-title {
-    font-size: 1rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 700;
 }
 
 .sh-dialog-x {
@@ -524,9 +461,13 @@ label.sh-btn {
     cursor: pointer;
 }
 
+.sh-dialog-x {
+    border-radius: 50%;
+}
+
 .sh-dialog-x:hover {
-    color: var(--sh-accent);
-    border-color: var(--sh-line-strong);
+    color: var(--sh-text);
+    background: var(--sh-line);
 }
 
 .sh-dialog-body {
@@ -562,7 +503,7 @@ label.sh-btn {
     overflow: auto;
     font-size: 0.75rem;
     color: var(--sh-text);
-    background: rgba(255, 107, 122, 0.08);
+    background: #fdeaed;
     border: 1px solid var(--sh-danger);
 }
 
@@ -580,7 +521,7 @@ label.sh-btn {
     gap: 12px;
     padding: 8px 10px;
     font-size: 0.82rem;
-    background: rgba(4, 9, 15, 0.55);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
 }
 
@@ -603,7 +544,7 @@ label.sh-btn {
 
 .ed-check-item.is-ok .ed-check-mark { color: var(--sh-ok); }
 .ed-check-item.is-auto .ed-check-mark { color: var(--sh-accent); }
-.ed-check-item.is-hint .ed-check-mark { color: #ffd166; }
+.ed-check-item.is-hint .ed-check-mark { color: #e8a317; }
 .ed-check-item.is-todo .ed-check-mark { color: var(--sh-danger); }
 
 /* ---- picture picker ---- */
@@ -626,8 +567,6 @@ label.sh-btn {
     padding: 6px 12px;
     font: inherit;
     font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
     color: var(--sh-muted);
     background: transparent;
     border: 1px solid var(--sh-line-strong);
@@ -636,7 +575,7 @@ label.sh-btn {
 
 .sh-picker-tab.is-active {
     color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.1);
+    background: var(--sh-accent-soft);
     border-color: var(--sh-accent);
 }
 
@@ -665,7 +604,7 @@ label.sh-btn {
 .sh-picker-drop.is-over {
     color: var(--sh-accent);
     border-color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.06);
+    background: var(--sh-accent-soft);
 }
 
 .sh-picker-grid {
@@ -684,7 +623,7 @@ label.sh-btn {
     font-size: 0.65rem;
     color: var(--sh-muted);
     text-align: left;
-    background: rgba(4, 9, 15, 0.55);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
     cursor: pointer;
 }
@@ -694,7 +633,7 @@ label.sh-btn {
     width: 100%;
     aspect-ratio: 1200 / 630;
     object-fit: cover;
-    background: #0b1420;
+    background: #e4e6eb;
 }
 
 .sh-picker-thumb span {
@@ -727,7 +666,7 @@ label.sh-btn {
     width: 100%;
     height: auto;
     aspect-ratio: 1200 / 630;
-    background: #0b1420;
+    background: #e4e6eb;
     border: 1px solid var(--sh-line-strong);
     touch-action: none;
 }
@@ -795,7 +734,6 @@ label.sh-btn {
 .nw-count {
     margin-left: 8px;
     font-style: normal;
-    letter-spacing: 0.06em;
     text-transform: none;
     color: var(--sh-muted);
     opacity: 0.8;
@@ -812,7 +750,7 @@ label.sh-btn {
     font: inherit;
     font-size: 0.72rem;
     color: var(--sh-muted);
-    background: rgba(4, 9, 15, 0.55);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
     border-radius: 999px;
     cursor: pointer;
@@ -834,8 +772,6 @@ label.sh-btn {
     margin-bottom: 8px;
     padding: 0;
     font-size: 0.68rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
     color: var(--sh-muted);
 }
 
@@ -845,14 +781,14 @@ label.sh-btn {
     column-gap: 10px;
     padding: 10px 12px;
     margin-bottom: 8px;
-    background: rgba(4, 9, 15, 0.55);
+    background: var(--sh-surface-2);
     border: 1px solid var(--sh-line-strong);
     cursor: pointer;
 }
 
 .nw-template:has(input:checked) {
     border-color: var(--sh-accent);
-    background: rgba(var(--sh-accent-rgb), 0.08);
+    background: var(--sh-accent-soft);
 }
 
 .nw-template input {
@@ -901,4 +837,132 @@ label.sh-btn {
     .nw-preview {
         position: static;
     }
+}
+
+/* ================= white theme: final touches ================= */
+
+.ed-body .sh-panel,
+.ed-body .sh-card {
+    border: 0;
+}
+
+.ed-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.ed-field > span,
+.nw-templates legend {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--sh-muted);
+}
+
+.ed-input,
+.ed-select {
+    background: #fff;
+    border-color: var(--sh-line-strong);
+}
+
+.ed-input:focus,
+.ed-select:focus {
+    outline: none;
+    border-color: var(--sh-accent);
+    box-shadow: 0 0 0 3px rgba(var(--sh-accent-rgb), 0.15);
+}
+
+.ed-switch {
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.ed-code,
+.ed-pdf-wrap,
+.ed-file,
+.ed-check-item,
+.sh-picker-thumb,
+.nw-template,
+.nw-chip {
+    border-color: var(--sh-line);
+}
+
+.ed-code {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.ed-code .CodeMirror {
+    color: var(--sh-text);
+}
+
+.ed-code .CodeMirror-gutters {
+    background: var(--sh-surface-2);
+    border-right-color: var(--sh-line);
+}
+
+.ed-pdf-wrap {
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.ed-file-icon {
+    border-radius: 6px;
+    border-color: transparent;
+}
+
+.ed-file-remove:hover {
+    background: #fdeaed;
+    border-color: transparent;
+}
+
+.ed-log pre {
+    color: var(--sh-text);
+    border-color: var(--sh-line);
+}
+
+.ed-state.is-live {
+    color: var(--sh-ok);
+    font-weight: 600;
+}
+
+.ed-crumb {
+    font-weight: 600;
+}
+
+.nw-chip:hover,
+.nw-chip:focus-visible {
+    background: var(--sh-accent-soft);
+}
+
+.nw-template:has(input:checked),
+.sh-picker-thumb:hover,
+.sh-picker-thumb.is-selected {
+    background: var(--sh-accent-soft);
+}
+
+.sh-picker-tab {
+    border-radius: 999px;
+    border-color: var(--sh-line);
+}
+
+.sh-picker-tab.is-active {
+    color: var(--sh-accent);
+    background: var(--sh-accent-soft);
+    border-color: var(--sh-accent-soft);
+    font-weight: 600;
+}
+
+.sh-picker-drop {
+    border-radius: 8px;
+}
+
+.nw-after {
+    border-radius: 8px;
+}
+
+/* project editor / new project: the primary button is solid blue everywhere */
+.sh-btn-primary,
+.sh-btn-primary:hover:not(:disabled) {
+    color: #fff;
 }

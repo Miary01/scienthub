@@ -1,0 +1,236 @@
+/* Styles for the login page (Views/Login/Index.cshtml).
+   Plain stylesheet, linked from the view with @section Styles.
+   Theme: white "social network" look - light page, white rounded card, blue primary button. */
+
+/* ---------- Page + theme tokens ---------- */
+
+.login-page {
+    --sh-bg: #f0f2f5;
+    --sh-line: #e4e6eb;
+    --sh-line-strong: #ced0d4;
+    --sh-text: #1c1e21;
+    --sh-muted: #65676b;
+    --sh-accent: #1877f2;
+    --sh-accent-dark: #1664d0;
+    --sh-accent-rgb: 24, 119, 242;
+    --sh-ok: #1f9d55;
+    --sh-danger: #e41e3f;
+
+    position: relative;
+    min-height: 80vh;
+    padding: 72px 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sh-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color-scheme: light;
+}
+
+/* Full-viewport light backdrop. Fixed to the viewport so it covers the page
+   regardless of the layout's container. (Use #ffffff for a fully white page.) */
+.login-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--sh-bg);
+}
+
+/* ---------- signup link (top right) ---------- */
+
+.login-page .signup-btn {
+    position: absolute;
+    top: 20px;
+    right: clamp(16px, 5vw, 80px);
+    padding: 8px 20px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--sh-accent);
+    text-decoration: none;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transition: background-color 0.15s;
+}
+
+.login-page .signup-btn:hover,
+.login-page .signup-btn:focus-visible {
+    background: #e7f3ff;
+    outline: none;
+}
+
+/* ---------- Card ---------- */
+
+.login-card {
+    position: relative;
+    width: min(420px, 100%);
+    padding: 32px 28px 36px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------- Title ---------- */
+
+.login-title {
+    margin: 0 0 28px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    text-align: center;
+    text-transform: capitalize;
+    color: var(--sh-text);
+}
+
+/* ---------- Form ---------- */
+
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+/* First row sits flush under the (possibly empty) validation summary */
+.form-error + .form-row {
+    margin-top: 0;
+}
+
+.form-row label {
+    flex: 0 0 96px;
+    margin: 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    color: var(--sh-muted);
+}
+
+.form-row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 46px;
+    padding: 4px 14px;
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--sh-text);
+    caret-color: var(--sh-accent);
+    background: #fff;
+    border: 1px solid var(--sh-line-strong);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-row input::placeholder {
+    color: #8a8d91;
+}
+
+.form-row input:hover {
+    border-color: #9da0a5;
+}
+
+.form-row input:focus {
+    border-color: var(--sh-accent);
+    box-shadow: 0 0 0 3px rgba(var(--sh-accent-rgb), 0.18);
+}
+
+.form-row input.input-invalid,
+.form-row input.input-validation-error {
+    border-color: var(--sh-danger);
+    box-shadow: 0 0 0 3px rgba(228, 30, 63, 0.12);
+}
+
+/* ---------- Validation ---------- */
+
+.login-card .field-error,
+.login-card .form-error {
+    display: block;
+    margin-top: 6px;
+    color: var(--sh-danger);
+    font-size: 0.82rem;
+    text-align: right;
+}
+
+.login-card .field-error:empty,
+.login-card .form-error.validation-summary-valid {
+    display: none;
+}
+
+.login-card .form-error.validation-summary-errors {
+    margin: 0 0 20px;
+    padding: 10px 12px;
+    text-align: left;
+    background: #fdeaed;
+    border-left: 3px solid var(--sh-danger);
+    border-radius: 8px;
+}
+
+.login-card .form-error ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* ---------- Submit ---------- */
+
+.form-actions {
+    margin-top: 28px;
+    text-align: center;
+}
+
+.submit-btn {
+    display: block;
+    width: 100%;
+    height: 46px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 46px;
+    text-align: center;
+    text-decoration: none;
+    text-transform: capitalize;
+    color: #fff;
+    background: var(--sh-accent);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.05s;
+}
+
+.submit-btn:hover {
+    background: var(--sh-accent-dark);
+}
+
+.submit-btn:active {
+    transform: translateY(1px);
+}
+
+.submit-btn:focus-visible {
+    outline: 2px solid var(--sh-accent);
+    outline-offset: 3px;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 26px 18px 30px;
+    }
+
+    .form-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .form-row label {
+        flex-basis: auto;
+    }
+
+    .login-card .field-error {
+        text-align: left;
+    }
+}
